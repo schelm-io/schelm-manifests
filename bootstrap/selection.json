@@ -1,0 +1,512 @@
+{
+  "package": "io.schelm.targets.pinned",
+  "resources": [
+    {
+      "name": "Deployment",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "pointer": "/definitions/io.k8s.api.apps.v1.Deployment",
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "fields": {
+        "apiVersion": true,
+        "kind": true,
+        "metadata": {
+          "name": true,
+          "namespace": true,
+          "labels": true,
+          "annotations": true
+        },
+        "spec": {
+          "replicas": true,
+          "paused": true,
+          "strategy": {
+            "type": true,
+            "rollingUpdate": {
+              "maxSurge": true,
+              "maxUnavailable": true
+            }
+          },
+          "selector": {
+            "matchLabels": true,
+            "matchExpressions": {
+              "key": true,
+              "operator": true,
+              "values": true
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": true
+            },
+            "spec": {
+              "restartPolicy": true,
+              "containers": {
+                "name": true,
+                "image": true,
+                "ports": {
+                  "containerPort": true,
+                  "name": true,
+                  "protocol": true
+                },
+                "env": {
+                  "name": true,
+                  "value": true
+                },
+                "command": true,
+                "args": true,
+                "imagePullPolicy": true,
+                "volumeMounts": {
+                  "name": true,
+                  "mountPath": true,
+                  "subPath": true,
+                  "readOnly": true
+                },
+                "securityContext": {
+                  "runAsUser": true,
+                  "runAsGroup": true,
+                  "runAsNonRoot": true,
+                  "readOnlyRootFilesystem": true,
+                  "allowPrivilegeEscalation": true,
+                  "privileged": true,
+                  "capabilities": {
+                    "add": true,
+                    "drop": true
+                  }
+                },
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": true,
+                    "port": true,
+                    "scheme": true,
+                    "host": true,
+                    "httpHeaders": {
+                      "name": true,
+                      "value": true
+                    }
+                  },
+                  "tcpSocket": {
+                    "port": true,
+                    "host": true
+                  },
+                  "exec": {
+                    "command": true
+                  },
+                  "initialDelaySeconds": true,
+                  "periodSeconds": true,
+                  "timeoutSeconds": true,
+                  "successThreshold": true,
+                  "failureThreshold": true
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": true,
+                    "port": true,
+                    "scheme": true,
+                    "host": true,
+                    "httpHeaders": {
+                      "name": true,
+                      "value": true
+                    }
+                  },
+                  "tcpSocket": {
+                    "port": true,
+                    "host": true
+                  },
+                  "exec": {
+                    "command": true
+                  },
+                  "initialDelaySeconds": true,
+                  "periodSeconds": true,
+                  "timeoutSeconds": true,
+                  "successThreshold": true,
+                  "failureThreshold": true
+                },
+                "startupProbe": {
+                  "httpGet": {
+                    "path": true,
+                    "port": true,
+                    "scheme": true,
+                    "host": true,
+                    "httpHeaders": {
+                      "name": true,
+                      "value": true
+                    }
+                  },
+                  "tcpSocket": {
+                    "port": true,
+                    "host": true
+                  },
+                  "exec": {
+                    "command": true
+                  },
+                  "initialDelaySeconds": true,
+                  "periodSeconds": true,
+                  "timeoutSeconds": true,
+                  "successThreshold": true,
+                  "failureThreshold": true
+                }
+              },
+              "initContainers": {
+                "name": true,
+                "image": true,
+                "ports": {
+                  "containerPort": true,
+                  "name": true,
+                  "protocol": true
+                },
+                "env": {
+                  "name": true,
+                  "value": true
+                },
+                "command": true,
+                "args": true,
+                "imagePullPolicy": true,
+                "volumeMounts": {
+                  "name": true,
+                  "mountPath": true,
+                  "subPath": true,
+                  "readOnly": true
+                },
+                "securityContext": {
+                  "runAsUser": true,
+                  "runAsGroup": true,
+                  "runAsNonRoot": true,
+                  "readOnlyRootFilesystem": true,
+                  "allowPrivilegeEscalation": true,
+                  "privileged": true,
+                  "capabilities": {
+                    "add": true,
+                    "drop": true
+                  }
+                },
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": true,
+                    "port": true,
+                    "scheme": true,
+                    "host": true,
+                    "httpHeaders": {
+                      "name": true,
+                      "value": true
+                    }
+                  },
+                  "tcpSocket": {
+                    "port": true,
+                    "host": true
+                  },
+                  "exec": {
+                    "command": true
+                  },
+                  "initialDelaySeconds": true,
+                  "periodSeconds": true,
+                  "timeoutSeconds": true,
+                  "successThreshold": true,
+                  "failureThreshold": true
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": true,
+                    "port": true,
+                    "scheme": true,
+                    "host": true,
+                    "httpHeaders": {
+                      "name": true,
+                      "value": true
+                    }
+                  },
+                  "tcpSocket": {
+                    "port": true,
+                    "host": true
+                  },
+                  "exec": {
+                    "command": true
+                  },
+                  "initialDelaySeconds": true,
+                  "periodSeconds": true,
+                  "timeoutSeconds": true,
+                  "successThreshold": true,
+                  "failureThreshold": true
+                },
+                "startupProbe": {
+                  "httpGet": {
+                    "path": true,
+                    "port": true,
+                    "scheme": true,
+                    "host": true,
+                    "httpHeaders": {
+                      "name": true,
+                      "value": true
+                    }
+                  },
+                  "tcpSocket": {
+                    "port": true,
+                    "host": true
+                  },
+                  "exec": {
+                    "command": true
+                  },
+                  "initialDelaySeconds": true,
+                  "periodSeconds": true,
+                  "timeoutSeconds": true,
+                  "successThreshold": true,
+                  "failureThreshold": true
+                }
+              },
+              "volumes": {
+                "name": true,
+                "configMap": {
+                  "name": true,
+                  "optional": true,
+                  "defaultMode": true,
+                  "items": {
+                    "key": true,
+                    "path": true,
+                    "mode": true
+                  }
+                },
+                "secret": {
+                  "secretName": true,
+                  "optional": true,
+                  "defaultMode": true,
+                  "items": {
+                    "key": true,
+                    "path": true,
+                    "mode": true
+                  }
+                },
+                "emptyDir": {
+                  "medium": true
+                },
+                "persistentVolumeClaim": {
+                  "claimName": true,
+                  "readOnly": true
+                }
+              },
+              "securityContext": {
+                "runAsUser": true,
+                "runAsGroup": true,
+                "runAsNonRoot": true,
+                "fsGroup": true,
+                "fsGroupChangePolicy": true
+              },
+              "affinity": {
+                "nodeAffinity": {
+                  "requiredDuringSchedulingIgnoredDuringExecution": {
+                    "nodeSelectorTerms": {
+                      "matchExpressions": {
+                        "key": true,
+                        "operator": true,
+                        "values": true
+                      },
+                      "matchFields": {
+                        "key": true,
+                        "operator": true,
+                        "values": true
+                      }
+                    }
+                  },
+                  "preferredDuringSchedulingIgnoredDuringExecution": {
+                    "weight": true,
+                    "preference": {
+                      "matchExpressions": {
+                        "key": true,
+                        "operator": true,
+                        "values": true
+                      },
+                      "matchFields": {
+                        "key": true,
+                        "operator": true,
+                        "values": true
+                      }
+                    }
+                  }
+                },
+                "podAffinity": {
+                  "requiredDuringSchedulingIgnoredDuringExecution": {
+                    "labelSelector": {
+                      "matchLabels": true,
+                      "matchExpressions": {
+                        "key": true,
+                        "operator": true,
+                        "values": true
+                      }
+                    },
+                    "namespaces": true,
+                    "topologyKey": true
+                  },
+                  "preferredDuringSchedulingIgnoredDuringExecution": {
+                    "weight": true,
+                    "podAffinityTerm": {
+                      "labelSelector": {
+                        "matchLabels": true,
+                        "matchExpressions": {
+                          "key": true,
+                          "operator": true,
+                          "values": true
+                        }
+                      },
+                      "namespaces": true,
+                      "topologyKey": true
+                    }
+                  }
+                },
+                "podAntiAffinity": {
+                  "requiredDuringSchedulingIgnoredDuringExecution": {
+                    "labelSelector": {
+                      "matchLabels": true,
+                      "matchExpressions": {
+                        "key": true,
+                        "operator": true,
+                        "values": true
+                      }
+                    },
+                    "namespaces": true,
+                    "topologyKey": true
+                  },
+                  "preferredDuringSchedulingIgnoredDuringExecution": {
+                    "weight": true,
+                    "podAffinityTerm": {
+                      "labelSelector": {
+                        "matchLabels": true,
+                        "matchExpressions": {
+                          "key": true,
+                          "operator": true,
+                          "values": true
+                        }
+                      },
+                      "namespaces": true,
+                      "topologyKey": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "scopePath": "/apis/apps/v1/namespaces/{namespace}/deployments"
+    },
+    {
+      "name": "KafkaTopic",
+      "source": "kafkatopic-strimzi-1.3.0.yml",
+      "pointer": "/spec/versions/0/schema/openAPIV3Schema",
+      "apiVersion": "kafka.strimzi.io/v1",
+      "kind": "KafkaTopic",
+      "metadataOverlay": "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta",
+      "fields": {
+        "apiVersion": true,
+        "kind": true,
+        "metadata": {
+          "name": true,
+          "namespace": true,
+          "labels": true,
+          "annotations": true
+        },
+        "spec": {
+          "topicName": true,
+          "partitions": true,
+          "replicas": true,
+          "config": true
+        }
+      }
+    },
+    {
+      "name": "ConfigMap",
+      "fields": {
+        "apiVersion": true,
+        "kind": true,
+        "metadata": {
+          "name": true,
+          "namespace": true,
+          "labels": true,
+          "annotations": true
+        },
+        "data": true,
+        "immutable": true,
+        "binaryData": true
+      },
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "pointer": "/definitions/io.k8s.api.core.v1.ConfigMap",
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "scopePath": "/api/v1/namespaces/{namespace}/configmaps"
+    },
+    {
+      "name": "Service",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "pointer": "/definitions/io.k8s.api.core.v1.Service",
+      "apiVersion": "v1",
+      "kind": "Service",
+      "fields": {
+        "apiVersion": true,
+        "kind": true,
+        "metadata": {
+          "name": true,
+          "namespace": true,
+          "labels": true,
+          "annotations": true
+        },
+        "spec": {
+          "type": true,
+          "selector": true,
+          "ports": {
+            "name": true,
+            "port": true,
+            "targetPort": true,
+            "protocol": true,
+            "nodePort": true,
+            "appProtocol": true
+          },
+          "clusterIP": true,
+          "externalTrafficPolicy": true,
+          "sessionAffinity": true,
+          "publishNotReadyAddresses": true
+        }
+      },
+      "scopePath": "/api/v1/namespaces/{namespace}/services"
+    },
+    {
+      "name": "KafkaUser",
+      "fields": {
+        "apiVersion": true,
+        "kind": true,
+        "metadata": {
+          "name": true,
+          "namespace": true,
+          "labels": true,
+          "annotations": true
+        },
+        "spec": {
+          "authentication": {
+            "type": true,
+            "password": {
+              "valueFrom": {
+                "secretKeyRef": {
+                  "name": true,
+                  "key": true
+                }
+              }
+            }
+          },
+          "authorization": {
+            "type": true,
+            "acls": {
+              "resource": {
+                "type": true,
+                "name": true,
+                "patternType": true
+              },
+              "operations": true,
+              "host": true
+            }
+          }
+        }
+      },
+      "source": "kafkauser-strimzi-1.3.0.yml",
+      "pointer": "/spec/versions/0/schema/openAPIV3Schema",
+      "apiVersion": "kafka.strimzi.io/v1",
+      "kind": "KafkaUser",
+      "metadataOverlay": "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+    }
+  ]
+}

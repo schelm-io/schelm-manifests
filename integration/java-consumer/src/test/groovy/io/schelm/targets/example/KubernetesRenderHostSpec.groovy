@@ -1,0 +1,260 @@
+package io.schelm.targets.example
+
+import io.schelm.renderexec.RenderExecutionException
+import io.schelm.renderplan.RenderPlanException
+import io.schelm.targets.TargetWire
+import io.schelm.targets.PresenceState
+import io.schelm.targets.pinned.Deployment
+import io.schelm.targets.pinned.KafkaTopic
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
+import org.codehaus.groovy.control.MultipleCompilationErrorsException
+import spock.lang.Specification
+import spock.lang.TempDir
+import spock.lang.Unroll
+
+import java.nio.file.Files
+import java.nio.file.Path
+import java.security.MessageDigest
+
+class KubernetesRenderHostSpec extends Specification {
+    @TempDir Path checkout
+    static final Path ROOT = Path.of(System.getProperty('targets.root'))
+    static final Path TARGET_JAR = Path.of(System.getProperty('targets.jar'))
+    static final YAMLMapper YAML = new YAMLMapper()
+
+    @Unroll
+    def 'Java host renders Deployment and #count Topics through public factories into YAML contributions'() {
+        given:
+        Files.copy(ROOT.resolve('integration/examples/10-resources.render.groovy'), checkout.resolve('10-resources.render.groovy'))
+        Map source = model(count)
+        Map before = model(count)
+
+        when:
+        def ledger = KubernetesRenderHost.render(checkout, source)
+        List<Map> documents = ledger.contributions().collect { YAML.readValue(it.output().content(), Map) }
+
+        then:
+        ledger.contributions().size() == count + 1
+        source == before
+        ledger.contributions().eachWithIndex { contribution, index ->
+            assert contribution.output().mediaType() == 'application/yaml'
+            assert contribution.origin().rendererId() == 'kubernetes-groovy'
+            assert contribution.origin().source().relativePath() == '10-resources.render.groovy'
+            assert contribution.origin().source().uri() == checkout.resolve('10-resources.render.groovy').toRealPath().toUri()
+            assert contribution.origin().entryPosition() == 0
+            assert contribution.origin().rootPosition() == index
+            assert contribution.origin().contributionPosition() == 0
+            assert contribution.origin().targetType() == (index == 0 ? Deployment.name : KafkaTopic.name)
+        }
+        documents[0].apiVersion == 'apps/v1'
+        documents[0].kind == 'Deployment'
+        documents[0].metadata == [name: 'orders', namespace: 'test',
+            labels: ['app.kubernetes.io/name': 'orders'], annotations: [:]]
+        documents[0].spec.replicas == 0
+        documents[0].spec.replicas instanceof Number
+        documents[0].spec.paused.is(false)
+        documents[0].spec.selector.matchLabels == [app: 'orders']
+        documents[0].spec.template.spec.containers[0].ports == [[name: 'http', containerPort: 8080]]
+        documents[0].spec.template.spec.containers[0].env == [
+            [name: 'MODE', value: 'safe'], [name: 'FEATURE_ENABLED', value: 'false']]
+        documents.drop(1).withIndex().every { topic, index ->
+            topic.kind == 'KafkaTopic' && topic.apiVersion == 'kafka.strimzi.io/v1' &&
+                topic.metadata.name == "orders-$index" &&
+                topic.spec.partitions == (index % 2 == 0 ? 3 : 1) &&
+                topic.spec.replicas == 1 &&
+                topic.spec.config['retention.ms'] == 0 &&
+                topic.spec.config['unclean.leader.election.enable'].is(false) &&
+                topic.spec.config['custom/nested'] == [items: [0, false, 'x'], nullable: null,
+                                                     emptyMap: [:], emptyList: []] &&
+                !topic.spec.containsKey('topicName')
+        }
+
+        and: 'the independent original-schema gate consumes finished backend output'
+        Path rendered = ROOT.resolve("integration/java-consumer/build/rendered/topics-$count")
+        Files.createDirectories(rendered)
+        ledger.contributions().eachWithIndex { contribution, index ->
+            Files.writeString(rendered.resolve(String.format('%02d.yaml', index)), contribution.output().content())
+        }
+
+        where:
+        count << [0, 1, 5]
+    }
+
+    def 'checkout-local projection and render edits use the same finished target JAR'() {
+        given:
+        byte[] jarBefore = digest(TARGET_JAR)
+        Path entry = checkout.resolve('10-resources.render.groovy')
+        String original = Files.readString(ROOT.resolve('integration/examples/10-resources.render.groovy'))
+        Files.writeString(entry, original)
+        def first = KubernetesRenderHost.render(checkout, model(1))
+
+        when:
+        // Change both a checkout-local projection class and the authored target body.
+        Files.writeString(entry, original.replace('String resourceName', 'String resourceName; String suffix = "-edited"')
+            .replace('replicas 0', 'replicas 2')
+            .replace('name view.resourceName', 'name view.resourceName + view.suffix'))
+        def edited = KubernetesRenderHost.render(checkout, model(1))
+
+        then:
+        YAML.readValue(first.contributions()[0].output().content(), Map).spec.replicas == 0
+        YAML.readValue(edited.contributions()[0].output().content(), Map).spec.replicas == 2
+        YAML.readValue(edited.contributions()[0].output().content(), Map).metadata.name == 'orders-edited'
+        Arrays.equals(jarBefore, digest(TARGET_JAR))
+        Path.of(Deployment.protectionDomain.codeSource.location.toURI()).toRealPath() == TARGET_JAR.toRealPath()
+        Path.of(KafkaTopic.protectionDomain.codeSource.location.toURI()).toRealPath() == TARGET_JAR.toRealPath()
+        Deployment.classLoader.is(KubernetesRenderHost.classLoader)
+    }
+
+    def 'caller supplies the library context used to compile local scripts'() {
+        given:
+        def context = new GroovyClassLoader(KubernetesRenderHost.classLoader)
+        context.parseClass('package caller; class Naming { static String prefix() { "ctx-" } }')
+        String original = Files.readString(ROOT.resolve('integration/examples/10-resources.render.groovy'))
+        Files.writeString(checkout.resolve('10-resources.render.groovy'),
+            original.replace('name view.resourceName', 'name caller.Naming.prefix() + view.resourceName'))
+        when:
+        def ledger = KubernetesRenderHost.render(checkout, model(0), context)
+        then:
+        YAML.readValue(ledger.contributions()[0].output().content(), Map).metadata.name == 'ctx-orders'
+        context.loadClass(Deployment.name).is(Deployment)
+        cleanup:
+        context.close()
+    }
+
+    def 'maintained target JAR retains source provenance contract and actual compiled public ABI'() {
+        given:
+        def jar = new java.util.jar.JarFile(TARGET_JAR.toFile())
+        def embedded = { String file ->
+            def entry = jar.getJarEntry('META-INF/schelm/targets/' + file)
+            assert entry != null
+            jar.getInputStream(entry).withCloseable { it.readAllBytes() }
+        }
+        def sha256 = { byte[] bytes ->
+            HexFormat.of().formatHex(MessageDigest.getInstance('SHA-256').digest(bytes))
+        }
+        def json = new com.fasterxml.jackson.databind.ObjectMapper()
+        byte[] contractBytes = embedded('contract.json')
+        Map contract = json.readValue(contractBytes, Map)
+        Map manifest = json.readValue(embedded('manifest.json'), Map)
+        Map abi = json.readValue(embedded('abi.json'), Map)
+
+        when:
+        String signatureText = abi.signatures.join('\n')
+        String computedAbi = sha256(signatureText.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+        Path sourceRoot = ROOT.resolve('libraries/kubernetes-strimzi/src/main/groovy')
+        List<String> sourceEntries = Files.walk(sourceRoot).withCloseable { paths ->
+            paths.filter { it.toString().endsWith('.groovy') }.sorted().map { file ->
+                sourceRoot.relativize(file).toString().replace(File.separatorChar, '/' as char) + ':' + sha256(Files.readAllBytes(file)) + '\n'
+            }.toList()
+        }
+        String computedSource = sha256(sourceEntries.join('').getBytes(java.nio.charset.StandardCharsets.UTF_8))
+
+        then:
+        manifest.kind == 'maintained-target-library-v1'
+        manifest.maintainedSourceSha256 == computedSource
+        manifest.contractSha256 == sha256(contractBytes)
+        manifest.compiledPublicAbiSha256 == computedAbi
+        abi.sha256 == computedAbi
+        abi.signatures == abi.signatures.sort(false)
+        abi.signatures.any { it.contains('DeploymentSpec_DSL$Builder.replicas(java.lang.Integer)') }
+        abi.signatures.any { it.contains('DeploymentSpec_DSL$Builder.replicas(java.lang.Number)') }
+        abi.signatures.any { it.contains('Deployment.Create') }
+        contract.selection.resources*.name.toSet() == ['Deployment', 'KafkaTopic', 'ConfigMap', 'Service', 'KafkaUser'].toSet()
+        !contract.coverage.empty
+        manifest.bootstrap == contract.bootstrap
+        contract.bootstrap.revision ==~ /[0-9a-f]{40}/
+        contract.bootstrap.revision.startsWith('865b178')
+        contract.bootstrap.generator == 'schelm-selected-targets-java-v1'
+        ['generatorSourceSha256', 'selectionSha256', 'generatedContractSha256'].every { field ->
+            contract.bootstrap[field] ==~ /[0-9a-f]{64}/
+        }
+        manifest.sources == contract.sources
+        contract.sources*.file.toSet() == ['kubernetes-v1.35.0-swagger.json', 'kafkatopic-strimzi-1.3.0.yml', 'kafkauser-strimzi-1.3.0.yml'].toSet()
+        contract.sources.every { pin -> sha256(embedded(pin.file)) == pin.sha256 }
+
+        cleanup:
+        jar.close()
+    }
+
+    def 'javac resolves generated public Builder methods after the library JAR is compiled'() {
+        when:
+        def target = KubernetesRenderHost.publicBuilderProbe()
+
+        then:
+        target.replicas == 0
+        target.paused.is(false)
+        TargetWire.presence(target, 'replicas') == PresenceState.VALUE
+        TargetWire.presence(target, 'paused') == PresenceState.VALUE
+    }
+
+    @Unroll
+    def 'the #boundary boundary rejects #label and returns no ledger'() {
+        given:
+        Files.writeString(checkout.resolve('10-invalid.render.groovy'), '''
+            import io.schelm.targets.pinned.Deployment
+        ''' + authored)
+        def released = null
+
+        when:
+        released = KubernetesRenderHost.render(checkout, model(0))
+
+        then:
+        def failure = thrown(RenderExecutionException)
+        released == null
+        failure.phase() == boundary
+        failure.source().relativePath() == '10-invalid.render.groovy'
+        failure.rootPosition() == 0
+        failure.targetType() == Deployment.name
+        chain(failure).any { it.message?.contains(diagnostic) }
+
+        where:
+        label                         | authored                                                                                                      | boundary                             | diagnostic
+        'missing selected required'   | "render(Deployment) { apiVersion 'apps/v1'; kind 'Deployment'; spec {} }"                                     | RenderExecutionException.Phase.BACKEND | 'selector'
+        'non-nullable null'           | "render(Deployment) { apiVersion 'apps/v1'; kind 'Deployment'; spec { nullReplicas() } }"                     | RenderExecutionException.Phase.FACTORY | 'not nullable'
+        'incompatible resource GVK'   | "render(Deployment) { apiVersion 'wrong/v1'; kind 'Deployment' }"                                             | RenderExecutionException.Phase.BACKEND | 'GVK'
+    }
+
+    @Unroll
+    def 'compiler rejects selected #label through a generated public Builder contract'() {
+        given:
+        Files.writeString(checkout.resolve('10-invalid.render.groovy'), '''
+            import groovy.transform.CompileStatic
+            import io.schelm.targets.pinned.DeploymentSpec_DSL
+            @CompileStatic
+            class InvalidProjection {
+                static void project(DeploymentSpec_DSL.Builder target) {
+        ''' + invalidOperation + '''
+                }
+            }
+        ''')
+
+        when:
+        KubernetesRenderHost.render(checkout, model(0))
+
+        then:
+        def failure = thrown(RenderPlanException)
+        failure.phase() == RenderPlanException.Phase.PREPARATION
+        chain(failure).any { it instanceof MultipleCompilationErrorsException }
+        chain(failure).any { it.message?.contains(diagnostic) }
+
+        where:
+        label   | invalidOperation          | diagnostic
+        'field' | 'target.replicaz(0)'       | 'replicaz'
+        'type'  | "target.replicas('many')" | 'replicas'
+    }
+
+    static Map<String, Object> model(int count) {
+        [name: 'orders', namespace: 'test', image: 'example/orders:1',
+         topics: (0..<count).collect { "orders-$it".toString() }]
+    }
+
+    static byte[] digest(Path path) {
+        MessageDigest.getInstance('SHA-256').digest(Files.readAllBytes(path))
+    }
+
+    static List<Throwable> chain(Throwable failure) {
+        List<Throwable> result = []
+        for (Throwable current = failure; current != null; current = current.cause) result << current
+        result
+    }
+}

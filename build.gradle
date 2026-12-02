@@ -1,0 +1,33 @@
+plugins {
+    id 'base'
+    id 'com.blackbuild.convention.groovy' version '4.3.0-m.1' apply false
+}
+subprojects {
+    apply plugin: 'java-library'
+    if (project.name == 'schelm-manifests-kubernetes-strimzi') {
+        apply plugin: 'maven-publish'
+        apply from: rootProject.file('gradle/publication-license.gradle')
+        publishing {
+            publications {
+                mavenJava(MavenPublication) {
+                    from components.java
+                }
+            }
+        }
+    }
+    group = 'io.schelm'
+    version = '0.1.0-SNAPSHOT'
+    repositories {
+        mavenLocal { content { includeGroup 'io.schelm' } }
+        mavenCentral()
+    }
+    java { toolchain { languageVersion = JavaLanguageVersion.of(21) }; withSourcesJar() }
+}
+
+tasks.register('validateOriginalSchemas', Exec) {
+    dependsOn ':java-consumer:test', ':schelm-manifests-kubernetes-strimzi:test'
+    commandLine providers.environmentVariable('SCHELM_TARGETS_PYTHON').getOrElse('python3'), file('qualification/validate-originals.py')
+}
+tasks.named('check') {
+    dependsOn subprojects.collect { it.tasks.named('check') }, 'validateOriginalSchemas'
+}

@@ -1,0 +1,131 @@
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "sample"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: "sample"
+  strategy:
+    rollingUpdate:
+      maxSurge: "25%"
+      maxUnavailable: 0
+    type: "RollingUpdate"
+  template:
+    metadata:
+      labels:
+        app: "sample"
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - preference:
+              matchExpressions:
+              - key: "workload"
+                operator: "In"
+                values:
+                - "application"
+            weight: 10
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: "kubernetes.io/os"
+                operator: "In"
+                values:
+                - "linux"
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app: "sample"
+            topologyKey: "topology.kubernetes.io/zone"
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app: "sample"
+              topologyKey: "kubernetes.io/hostname"
+            weight: 50
+      containers:
+      - image: "example/application:1"
+        livenessProbe:
+          failureThreshold: 3
+          initialDelaySeconds: 10
+          tcpSocket:
+            port: 8080
+        name: "app"
+        ports:
+        - containerPort: 8080
+          name: "http"
+          protocol: "TCP"
+        readinessProbe:
+          httpGet:
+            httpHeaders:
+            - name: "X-Probe"
+              value: "ready"
+            path: "/ready"
+            port: "http"
+          periodSeconds: 5
+          timeoutSeconds: 2
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - "ALL"
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+        startupProbe:
+          exec:
+            command:
+            - "test"
+            - "-f"
+            - "/scratch/ready"
+          successThreshold: 1
+        volumeMounts:
+        - mountPath: "/etc/app"
+          name: "config"
+          readOnly: true
+        - mountPath: "/scratch"
+          name: "scratch"
+      initContainers:
+      - args:
+        - "echo prepared > /scratch/ready"
+        command:
+        - "sh"
+        - "-c"
+        image: "busybox:1.37"
+        name: "prepare"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: "/scratch"
+          name: "scratch"
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      volumes:
+      - configMap:
+          defaultMode: 420
+          items:
+          - key: "APP_MODE"
+            path: "mode"
+          name: "sample-runtime"
+        name: "config"
+      - emptyDir:
+          medium: ""
+        name: "scratch"
+      - name: "credentials"
+        secret:
+          optional: false
+          secretName: "app-credentials"
+      - name: "data"
+        persistentVolumeClaim:
+          claimName: "app-data"
+          readOnly: false
+...

@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-25",
+  "exponent": 1000,
+  "falsehood": false,
+  "fraction": 1.25,
+  "hex": 16,
+  "integer": -12,
+  "invalidDate": "2026-02-31",
+  "nested": {
+    "date": "2026-11-25",
+    "values": [
+      false,
+      0,
+      null
+    ]
+  },
+  "nil": null,
+  "octal": 10,
+  "quotedBool": "yes",
+  "quotedDate": "2026-11-25",
+  "quotedNull": "null",
+  "timestamp": "2026-11-25T00:00:00Z",
+  "truth": true,
+  "zero": 0
+}

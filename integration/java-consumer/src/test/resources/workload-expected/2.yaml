@@ -1,0 +1,11 @@
+---
+apiVersion: "v1"
+binaryData:
+  BINARY: "AAE="
+data:
+  APP_MODE: "production"
+immutable: false
+kind: "ConfigMap"
+metadata:
+  name: "sample-runtime"
+...

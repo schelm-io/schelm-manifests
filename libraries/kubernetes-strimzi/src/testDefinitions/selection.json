@@ -1,0 +1,28 @@
+{
+  "package": "io.schelm.targets.semantics",
+  "resources": [
+    {
+      "name": "SemanticProbe",
+      "source": "semantic-probe.yml",
+      "pointer": "/spec/versions/0/schema/openAPIV3Schema",
+      "apiVersion": "research.schelm.test/v1",
+      "kind": "SemanticProbe",
+      "fields": {
+        "apiVersion": true,
+        "kind": true,
+        "spec": {
+          "external-name": true,
+          "enabled": true,
+          "count": true,
+          "mode": true,
+          "nullable": true,
+          "labels": true,
+          "items": true,
+          "opaque": true,
+          "emptyCount": true
+        },
+        "emptySpec": true
+      }
+    }
+  ]
+}

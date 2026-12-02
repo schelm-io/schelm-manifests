@@ -1,0 +1,7 @@
+package io.schelm.targets.pinned
+
+/** Exact operation tokens from the pinned Strimzi 1.3.0 KafkaUser CRD. */
+enum KafkaUserAclOperation {
+    Read, Write, Create, Delete, Alter, Describe, ClusterAction,
+    AlterConfigs, DescribeConfigs, IdempotentWrite, All
+}

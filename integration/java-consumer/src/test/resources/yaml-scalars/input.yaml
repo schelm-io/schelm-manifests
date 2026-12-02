@@ -1,0 +1,16 @@
+date: 2026-11-25
+invalidDate: 2026-02-31
+timestamp: 2026-11-25T00:00:00Z
+quotedDate: "2026-11-25"
+truth: yes
+falsehood: off
+quotedBool: "yes"
+zero: 0
+integer: -12
+hex: 0x10
+octal: 012
+fraction: 1.25
+exponent: 1e3
+nil: null
+quotedNull: "null"
+nested: {date: 2026-11-25, values: [false, 0, null]}

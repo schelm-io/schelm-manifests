@@ -1,0 +1,6 @@
+rootProject.name = 'schelm-manifests'
+include 'schelm-manifests-kubernetes-strimzi', 'java-consumer'
+project(':schelm-manifests-kubernetes-strimzi').projectDir = file('libraries/kubernetes-strimzi')
+project(':java-consumer').projectDir = file('integration/java-consumer')
+// Explicit opt-in: bootstrap tooling is outside the ordinary build/test/CI graph.
+if (providers.gradleProperty('bootstrap').isPresent()) include 'bootstrap'

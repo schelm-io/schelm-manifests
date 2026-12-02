@@ -1,0 +1,43 @@
+# Authored diagnostic fixture, not an upstream Kubernetes resource.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: semanticprobes.research.schelm.test
+spec:
+  group: research.schelm.test
+  scope: Namespaced
+  names: {kind: SemanticProbe, plural: semanticprobes}
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            apiVersion: {type: string}
+            kind: {type: string}
+            emptySpec: {type: string}
+            metadata: {type: object}
+            spec:
+              type: object
+              required: [external-name, enabled, count]
+              properties:
+                external-name: {type: string, description: 'External spelling differs from JVM identifier.'}
+                enabled: {type: boolean}
+                count: {type: integer, minimum: 0}
+                mode: {type: string, enum: [fast-mode, safe]}
+                nullable: {type: string, nullable: true}
+                emptyCount: {type: string}
+                labels: {type: object, additionalProperties: {type: string}}
+                items: {type: array, items: {type: string}, x-kubernetes-list-type: set}
+                port: {x-kubernetes-int-or-string: true, anyOf: [{type: integer}, {type: string}]}
+                opaque: {type: object, x-kubernetes-preserve-unknown-fields: true}
+                embedded:
+                  type: object
+                  x-kubernetes-embedded-resource: true
+                  x-kubernetes-preserve-unknown-fields: true
+                guarded:
+                  type: integer
+                  x-kubernetes-validations: [{rule: 'self % 2 == 0', message: 'even only'}]

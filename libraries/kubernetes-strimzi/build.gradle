@@ -1,0 +1,49 @@
+apply plugin: 'com.blackbuild.convention.groovy'
+apply plugin: 'groovy'
+groovyDependencies { groovyVersion = '5.1.3' }
+dependencies {
+    api 'io.schelm:schelm-target-support:0.1.0-SNAPSHOT'
+    compileOnly 'com.blackbuild.klum.ast:klum-ast:4.3.0-m.1'
+    spock 'org.spockframework:spock-core:2.4-groovy-5.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.19.2'
+}
+// Both production Schemas and the separate nullable/enum fixture are maintained sources.
+sourceSets {
+    semanticFixtures { compileClasspath += sourceSets.main.compileClasspath }
+    metadata { java.srcDir rootProject.file('tooling/library-metadata/src/main/java') }
+}
+configurations.semanticFixturesCompileOnly.extendsFrom(configurations.compileOnly)
+dependencies {
+    testImplementation sourceSets.semanticFixtures.output
+    metadataImplementation 'io.schelm:schelm-target-support:0.1.0-SNAPSHOT'
+    metadataImplementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.19.2'
+}
+test { outputs.dir layout.buildDirectory.dir('rendered') }
+
+def contract = file('src/main/resources/META-INF/schelm/targets/contract.json')
+def metadataResources = layout.buildDirectory.dir('metadataResources')
+tasks.register('recordLibraryMetadata', JavaExec) {
+    dependsOn 'compileGroovy', 'metadataClasses'
+    def compiled = tasks.named('compileGroovy').get().destinationDirectory
+    classpath = files(compiled) + configurations.runtimeClasspath + sourceSets.metadata.runtimeClasspath
+    mainClass = 'io.schelm.targets.tooling.LibraryMetadata'
+    args compiled.get().asFile, file('src/main/groovy'), contract, rootProject.file('definitions'), metadataResources.get().dir('META-INF/schelm/targets').asFile
+    inputs.dir compiled
+    inputs.dir 'src/main/groovy'
+    inputs.file contract
+    inputs.dir rootProject.file('definitions')
+    inputs.dir rootProject.file('tooling/library-metadata/src/main/java')
+    outputs.dir metadataResources
+}
+sourceSets.main.resources.srcDir metadataResources
+tasks.named('processResources') {
+    dependsOn 'recordLibraryMetadata'
+    from(rootProject.file('definitions')) {
+        include '*.json', '*.yml'
+        into 'META-INF/schelm/targets'
+    }
+    from(rootProject.file('definitions/licenses')) { into 'META-INF/licenses' }
+}
+// Sources publication also includes generated provenance resources.
+tasks.named('sourcesJar') { dependsOn 'recordLibraryMetadata' }

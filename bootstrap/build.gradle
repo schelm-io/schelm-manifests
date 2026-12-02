@@ -1,0 +1,23 @@
+apply plugin: 'application'
+apply plugin: 'com.blackbuild.convention.groovy'
+apply plugin: 'groovy'
+groovyDependencies { groovyVersion = '5.1.3' }
+sourceSets.main.java.srcDir rootProject.file('tooling/library-metadata/src/main/java')
+dependencies {
+    implementation 'io.schelm:schelm-target-support:0.1.0-SNAPSHOT'
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.19.2'
+    spock 'org.spockframework:spock-core:2.4-groovy-5.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+application { mainClass = 'io.schelm.targetgen.TargetGenerator' }
+test { systemProperty 'targets.root', rootProject.projectDir }
+
+base { archivesName = 'target-generator' }
+
+// Opt-in bootstrap output is disposable and separate from maintained sources.
+tasks.register('bootstrapTargets', JavaExec) {
+    dependsOn 'classes'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    args rootProject.file('definitions'), file('selection.json'), rootProject.layout.buildDirectory.dir('bootstrap-targets').get().asFile, files(file('src/main/java'), rootProject.file('tooling/library-metadata/src/main/java')).asPath
+}
