@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 apply plugin: 'com.blackbuild.convention.groovy'
 apply plugin: 'groovy'
 groovyDependencies { groovyVersion = '5.1.3' }
@@ -37,13 +38,13 @@ tasks.register('recordLibraryMetadata', JavaExec) {
     outputs.dir metadataResources
 }
 sourceSets.main.resources.srcDir metadataResources
-tasks.named('processResources') {
-    dependsOn 'recordLibraryMetadata'
-    from(rootProject.file('definitions')) {
-        include '*.json', '*.yml'
-        into 'META-INF/schelm/targets'
+['processResources', 'sourcesJar'].each { name ->
+    tasks.named(name) {
+        dependsOn 'recordLibraryMetadata'
+        from(rootProject.file('definitions')) {
+            include '*.json', '*.yml'
+            into 'META-INF/schelm/targets'
+        }
+        from(rootProject.file('definitions/licenses')) { into 'META-INF/licenses' }
     }
-    from(rootProject.file('definitions/licenses')) { into 'META-INF/licenses' }
 }
-// Sources publication also includes generated provenance resources.
-tasks.named('sourcesJar') { dependsOn 'recordLibraryMetadata' }

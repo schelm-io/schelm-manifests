@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 apply plugin: 'com.blackbuild.convention.groovy'
 apply plugin: 'groovy'
 groovyDependencies { groovyVersion = '5.1.3' }

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 apply plugin: 'application'
 apply plugin: 'com.blackbuild.convention.groovy'
 apply plugin: 'groovy'

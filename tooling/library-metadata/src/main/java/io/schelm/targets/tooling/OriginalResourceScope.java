@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets.tooling;
 
 import io.schelm.targets.TargetResource.Scope;
