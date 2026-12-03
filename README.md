@@ -295,11 +295,18 @@ also checks Packages built from these artifacts.
 ### Dependency policy and lock updates
 
 The version catalog declares the compatible engine, Groovy, KlumAST and
-Spock inputs. The build toolchain pins Java 21. The manifests library has its own publication version. Keep the
-pinned engine revision and all of its modules on a coherent train. The
+Spock inputs. The build toolchain pins Java 21. The manifests library has its
+own publication version. Keep the pinned engine revision and all of its
+modules on a coherent train. The
 published POM and Gradle module metadata describe declared library dependencies.
 Gradle's project locks pin the versions used by this build, including the
 separate Java consumer of the finished target JAR.
+
+The private Java consumer, metadata tool and optional bootstrap use the
+Jackson BOM over `[2.22.4,2.23)`. The BOM owns the module versions and
+their strict locks pin the selected patch. Jackson remains scoped to these
+private graphs. KlumAST's compiler and
+plugin versions remain a coordinated engine-compatible train.
 
 Use the Java 21 Wrapper and the same isolated Maven repository as the build
 above. To refresh existing locks within policy, pass
