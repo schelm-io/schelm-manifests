@@ -5,3 +5,5 @@ project(':schelm-manifests-kubernetes-strimzi').projectDir = file('libraries/kub
 project(':java-consumer').projectDir = file('integration/java-consumer')
 // Explicit opt-in: bootstrap tooling is outside the ordinary build/test/CI graph.
 if (providers.gradleProperty('bootstrap').isPresent()) include 'bootstrap'
+
+apply from: file('gradle/dependency-locking.gradle')

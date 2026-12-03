@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 apply plugin: 'com.blackbuild.convention.groovy'
 apply plugin: 'groovy'
-groovyDependencies { groovyVersion = '5.1.3' }
+groovyDependencies { groovyVersion = libs.versions.groovy.get() }
 dependencies {
-    api 'io.schelm:schelm-target-support:0.1.0-SNAPSHOT'
-    compileOnly 'com.blackbuild.klum.ast:klum-ast:4.3.0-m.1'
-    spock 'org.spockframework:spock-core:2.4-groovy-5.0'
+    api libs.engine.target.support
+    compileOnly libs.klum.compiler
+    spock libs.spock.core
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.19.2'
+    testImplementation platform(libs.jackson.bom)
+    testImplementation libs.jackson.databind
 }
 // Both production Schemas and the separate nullable/enum fixture are maintained sources.
 sourceSets {
@@ -17,8 +18,9 @@ sourceSets {
 configurations.semanticFixturesCompileOnly.extendsFrom(configurations.compileOnly)
 dependencies {
     testImplementation sourceSets.semanticFixtures.output
-    metadataImplementation 'io.schelm:schelm-target-support:0.1.0-SNAPSHOT'
-    metadataImplementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.19.2'
+    metadataImplementation libs.engine.target.support
+    metadataImplementation platform(libs.jackson.bom)
+    metadataImplementation libs.jackson.yaml
 }
 test { outputs.dir layout.buildDirectory.dir('rendered') }
 
