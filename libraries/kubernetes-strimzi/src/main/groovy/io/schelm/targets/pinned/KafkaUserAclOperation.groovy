@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets.pinned
 
 /** Exact operation tokens from the pinned Strimzi 1.3.0 KafkaUser CRD. */

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import io.schelm.targets.pinned.*
 
 // Technical target-layer fixture. Application/Supplier domain design remains upstream of this projection.

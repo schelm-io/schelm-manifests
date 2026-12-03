@@ -518,3 +518,12 @@ For complete current Package/executable qualification use the single
 [qualification path](https://github.com/schelm-io/schelm/blob/main/docs/agents/validation.md).
 The YAML backend/checks depend on API/support; the separate Script consumer and
 PackageScripts adapter explicitly depend on runtime execution.
+
+## Source license headers
+
+`./gradlew spotlessCheck` checks the Apache-2.0 SPDX header on maintained Java,
+Groovy and Gradle sources. Use `./gradlew spotlessApply` to add it. Spotless
+applies only the header step. Build outputs, the Gradle Wrapper, original
+definitions, data and documentation are outside this check. The published
+binary and sources JARs both carry the original definitions, upstream license
+texts and provenance.

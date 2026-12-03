@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 rootProject.name = 'schelm-manifests'
 include 'schelm-manifests-kubernetes-strimzi', 'java-consumer'
 project(':schelm-manifests-kubernetes-strimzi').projectDir = file('libraries/kubernetes-strimzi')
