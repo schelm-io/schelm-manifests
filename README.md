@@ -292,6 +292,32 @@ consumer and original-schema positive and negative controls. The engine's
 [full qualification](https://github.com/schelm-io/schelm/blob/main/docs/agents/validation.md)
 also checks Packages built from these artifacts.
 
+### Dependency policy and lock updates
+
+The version catalog declares the compatible engine, Groovy, KlumAST and
+Spock inputs. The build toolchain pins Java 21. The manifests library has its
+own publication version. Keep the pinned engine revision and all of its
+modules on a coherent train. The
+published POM and Gradle module metadata describe declared library dependencies.
+Gradle's project locks pin the versions used by this build, including the
+separate Java consumer of the finished target JAR.
+
+The private Java consumer, metadata tool and optional bootstrap use the
+Jackson BOM over `[2.22.4,2.23)`. The BOM owns the module versions and
+their strict locks pin the selected patch. Jackson remains scoped to these
+private graphs. KlumAST's compiler and
+plugin versions remain a coordinated engine-compatible train.
+
+Use the Java 21 Wrapper and the same isolated Maven repository as the build
+above. To refresh existing locks within policy, pass
+`--update-locks group:module` to the affected projects' `dependencies` tasks.
+Use `--write-locks` when declarations or configurations change. Include
+`-Pbootstrap :bootstrap:dependencies` when changing the opt-in tool's graph.
+Use `buildEnvironment --write-locks` for changes to plugin requests. The
+buildscript lockfile captures the plugin marker and implementation classpath
+alongside the explicit plugin version. Review every changed lock and run the
+normal checks against the pinned engine publications.
+
 ## Optional bootstrap tool
 
 ```sh
