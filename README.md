@@ -189,7 +189,7 @@ values, overflow, Boolean, Map and List inputs reject. A numeric String remains
 a String, including `'8080'`; emitted YAML preserves that scalar distinction.
 
 The original public KlumAST 4.2.1 baseline rejected Integer/String overloads
-with the same structured external name as a collision. The current 4.3.0-m.1
+with the same structured external name as a collision. The current 4.3.0-m.2
 milestone offers explicitly marked alternatives, but their adoption for targets
 is separate work; this target API retains the exclusions below. No current
 in-repository production target consumer requires union `FromStruct` input:
@@ -303,7 +303,7 @@ Gradle's project locks pin the versions used by this build, including the
 separate Java consumer of the finished target JAR.
 
 The private Java consumer, metadata tool and optional bootstrap use the
-Jackson BOM over `[2.22.4,2.23)`. The BOM owns the module versions and
+Jackson BOM over `[2.23.0,2.24)`. The BOM owns the module versions and
 their strict locks pin the selected patch. Jackson remains scoped to these
 private graphs. KlumAST's compiler and
 plugin versions remain a coordinated engine-compatible train.
