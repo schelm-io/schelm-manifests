@@ -156,8 +156,8 @@ The optional tool's expanded selection is a bootstrap aid, not production input.
 | Target / area | Maintained fields |
 | --- | --- |
 | All resource metadata | name, namespace, labels, annotations; Strimzi uses explicit pinned ObjectMeta enrichment |
-| Deployment | apiVersion/kind; replicas, paused; strategy.type and rollingUpdate.maxSurge/maxUnavailable; selector.matchLabels/matchExpressions; template labels; restartPolicy |
-| Containers and initContainers | Same maintained Container type: name/image/imagePullPolicy; command/args; ports name/containerPort/protocol; env name/value; volumeMounts name/mountPath/subPath/readOnly |
+| Deployment | apiVersion/kind; replicas, revisionHistoryLimit, paused; strategy.type and rollingUpdate.maxSurge/maxUnavailable; selector.matchLabels/matchExpressions; template labels; restartPolicy, serviceAccountName |
+| Containers and initContainers | Same maintained Container type: name/image/imagePullPolicy; command/args; ports name/containerPort/protocol; env name/value and valueFrom.secretKeyRef name/key/optional; resources requests/limits quantity maps; volumeMounts name/mountPath/subPath/readOnly |
 | Volumes | name; ConfigMap and Secret references with optional/defaultMode and selected key/path/mode items; emptyDir.medium; persistentVolumeClaim claimName/readOnly |
 | Probes | readiness/liveness/startup: HTTP path/port/scheme/host/headers, TCP port/host, exec command; initialDelaySeconds, periodSeconds, timeoutSeconds, successThreshold, failureThreshold |
 | Container securityContext | runAsUser/runAsGroup/runAsNonRoot, privileged, allowPrivilegeEscalation, readOnlyRootFilesystem, capabilities.add/drop |
@@ -171,7 +171,7 @@ The optional tool's expanded selection is a bootstrap aid, not production input.
 | Independent offline checks | Finished YAML against the unchanged pinned original definitions; Draft4 assertions with nullable/IntOrString dialect translation |
 | Retained, not locally enforced | CEL, formats/defaults, Kubernetes topology/patch semantics and other server rules; no general admission/defaulting/conversion engine |
 
-Resource quantities, env valueFrom, projected/CSI volumes, tolerations, resource
+Env valueFrom sources other than secretKeyRef, projected/CSI volumes, tolerations, resource
 claims, lifecycle hooks, gRPC probes, seccomp/SELinux/Windows security, namespace
 selectors and arbitrary extra kinds/fields remain outside this bounded set.
 Original schemas can contain constraints on excluded fields; their retention

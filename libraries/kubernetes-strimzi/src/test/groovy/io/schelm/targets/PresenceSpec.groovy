@@ -35,6 +35,16 @@ class PresenceSpec extends Specification {
         supplied << [Byte.valueOf((byte)7), Short.valueOf((short)7), 7, 7L, 7G]
     }
 
+    def 'revisionHistoryLimit keeps an explicit zero and container resources keep quantity strings'() {
+        given:
+        def spec = DeploymentSpec.Create.With { revisionHistoryLimit 0 }
+        def container = Container.Create.With { resources { requests cpu: '250m', memory: '256Mi'; limits cpu: '1' } }
+        expect:
+        spec.revisionHistoryLimit == 0
+        container.resources.requests == [cpu: '250m', memory: '256Mi']
+        container.resources.limits == [cpu: '1']
+    }
+
     @CompileStatic
     private static DeploymentSpec typedNumber(Number supplied) {
         DeploymentSpec.Create.With { replicas supplied }
@@ -227,6 +237,8 @@ class PresenceSpec extends Specification {
         label                 | action                                                   | path
         'Deployment metadata' | { Deployment.Create.With { metadata(null) } }            | '/Deployment/metadata'
         'Deployment replicas' | { DeploymentSpec.Create.With { nullReplicas() } }         | '/Deployment/spec/replicas'
+        'Deployment history'  | { DeploymentSpec.Create.With { nullRevisionHistoryLimit() } } | '/Deployment/spec/revisionHistoryLimit'
+        'Deployment account'  | { PodSpec.Create.With { nullServiceAccountName() } }      | '/Deployment/spec/template/spec/serviceAccountName'
         'KafkaTopic config'   | { KafkaTopicSpec.Create.With { config(null) } }           | '/KafkaTopic/spec/config'
         'KafkaTopic replicas' | { KafkaTopicSpec.Create.With { nullReplicas() } }         | '/KafkaTopic/spec/replicas'
         'container list'      | { PodSpec.Create.With { containers(null) } } | '/definitions/io.k8s.api.core.v1.PodSpec/properties/containers'

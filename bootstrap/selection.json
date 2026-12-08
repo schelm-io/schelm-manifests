@@ -18,6 +18,7 @@
         },
         "spec": {
           "replicas": true,
+          "revisionHistoryLimit": true,
           "paused": true,
           "strategy": {
             "type": true,
@@ -40,6 +41,7 @@
             },
             "spec": {
               "restartPolicy": true,
+              "serviceAccountName": true,
               "containers": {
                 "name": true,
                 "image": true,
@@ -50,7 +52,14 @@
                 },
                 "env": {
                   "name": true,
-                  "value": true
+                  "value": true,
+                  "valueFrom": {
+                    "secretKeyRef": {
+                      "name": true,
+                      "key": true,
+                      "optional": true
+                    }
+                  }
                 },
                 "command": true,
                 "args": true,
@@ -144,6 +153,10 @@
                   "timeoutSeconds": true,
                   "successThreshold": true,
                   "failureThreshold": true
+                },
+                "resources": {
+                  "requests": true,
+                  "limits": true
                 }
               },
               "initContainers": {
@@ -156,7 +169,14 @@
                 },
                 "env": {
                   "name": true,
-                  "value": true
+                  "value": true,
+                  "valueFrom": {
+                    "secretKeyRef": {
+                      "name": true,
+                      "key": true,
+                      "optional": true
+                    }
+                  }
                 },
                 "command": true,
                 "args": true,
@@ -250,6 +270,10 @@
                   "timeoutSeconds": true,
                   "successThreshold": true,
                   "failureThreshold": true
+                },
+                "resources": {
+                  "requests": true,
+                  "limits": true
                 }
               },
               "volumes": {

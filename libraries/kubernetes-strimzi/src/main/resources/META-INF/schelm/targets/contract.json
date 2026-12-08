@@ -37,6 +37,7 @@
           },
           "spec": {
             "replicas": true,
+            "revisionHistoryLimit": true,
             "paused": true,
             "strategy": {
               "type": true,
@@ -59,6 +60,7 @@
               },
               "spec": {
                 "restartPolicy": true,
+                "serviceAccountName": true,
                 "containers": {
                   "name": true,
                   "image": true,
@@ -69,7 +71,14 @@
                   },
                   "env": {
                     "name": true,
-                    "value": true
+                    "value": true,
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": true,
+                        "key": true,
+                        "optional": true
+                      }
+                    }
                   },
                   "command": true,
                   "args": true,
@@ -163,6 +172,10 @@
                     "timeoutSeconds": true,
                     "successThreshold": true,
                     "failureThreshold": true
+                  },
+                  "resources": {
+                    "requests": true,
+                    "limits": true
                   }
                 },
                 "initContainers": {
@@ -175,7 +188,14 @@
                   },
                   "env": {
                     "name": true,
-                    "value": true
+                    "value": true,
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": true,
+                        "key": true,
+                        "optional": true
+                      }
+                    }
                   },
                   "command": true,
                   "args": true,
@@ -269,6 +289,10 @@
                     "timeoutSeconds": true,
                     "successThreshold": true,
                     "failureThreshold": true
+                  },
+                  "resources": {
+                    "requests": true,
+                    "limits": true
                   }
                 },
                 "volumes": {
@@ -771,6 +795,25 @@
         "type": "integer"
       },
       "schemaPointer": "/definitions/io.k8s.api.apps.v1.DeploymentSpec/properties/replicas",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [
+        "format"
+      ],
+      "path": "/Deployment/spec/revisionHistoryLimit",
+      "schema": {
+        "description": "The number of old ReplicaSets to retain to allow rollback. This is a pointer to distinguish between explicit zero and not specified. Defaults to 10.",
+        "format": "int32",
+        "type": "integer"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.apps.v1.DeploymentSpec/properties/revisionHistoryLimit",
       "source": "kubernetes-v1.35.0-swagger.json"
     },
     {
@@ -9931,6 +9974,464 @@
       "excludedFields": [],
       "path": "/Deployment/spec/selector/matchExpressions/*",
       "schemaPointer": "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelectorRequirement",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/serviceAccountName",
+      "schema": {
+        "description": "ServiceAccountName is the name of the ServiceAccount to use to run this pod. More info: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/",
+        "type": "string"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.PodSpec/properties/serviceAccountName",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "path": "/Deployment/spec/template/spec/containers/*/env/*/valueFrom",
+      "reference": "#/definitions/io.k8s.api.core.v1.EnvVarSource",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.EnvVar/properties/valueFrom",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/containers/*/env/*/valueFrom",
+      "schema": {
+        "description": "Source for the environment variable's value. Cannot be used if value is not empty.",
+        "type": "object"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.EnvVarSource",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "path": "/Deployment/spec/template/spec/containers/*/env/*/valueFrom/secretKeyRef",
+      "reference": "#/definitions/io.k8s.api.core.v1.SecretKeySelector",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.EnvVarSource/properties/secretKeyRef",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [
+        "x-kubernetes-map-type"
+      ],
+      "path": "/Deployment/spec/template/spec/containers/*/env/*/valueFrom/secretKeyRef",
+      "schema": {
+        "description": "Selects a key of a secret in the pod's namespace",
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "x-kubernetes-map-type": "atomic"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.SecretKeySelector",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/containers/*/env/*/valueFrom/secretKeyRef/name",
+      "schema": {
+        "description": "Name of the referent. This field is effectively required, but due to backwards compatibility is allowed to be empty. Instances of this type with an empty value here are almost certainly wrong. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names",
+        "type": "string"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.SecretKeySelector/properties/name",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/containers/*/env/*/valueFrom/secretKeyRef/key",
+      "schema": {
+        "description": "The key of the secret to select from.  Must be a valid secret key.",
+        "type": "string"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.SecretKeySelector/properties/key",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/containers/*/env/*/valueFrom/secretKeyRef/optional",
+      "schema": {
+        "description": "Specify whether the Secret or its key must be defined",
+        "type": "boolean"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.SecretKeySelector/properties/optional",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "excludedFields": [],
+      "path": "/Deployment/spec/template/spec/containers/*/env/*/valueFrom/secretKeyRef",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.SecretKeySelector",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "excludedFields": [
+        "configMapKeyRef",
+        "fieldRef",
+        "fileKeyRef",
+        "resourceFieldRef"
+      ],
+      "path": "/Deployment/spec/template/spec/containers/*/env/*/valueFrom",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.EnvVarSource",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "path": "/Deployment/spec/template/spec/containers/*/resources",
+      "reference": "#/definitions/io.k8s.api.core.v1.ResourceRequirements",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.Container/properties/resources",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/containers/*/resources",
+      "schema": {
+        "description": "Compute Resources required by this container. Cannot be updated. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+        "type": "object"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/containers/*/resources/requests",
+      "schema": {
+        "description": "Requests describes the minimum amount of compute resources required. If Requests is omitted for a container, it defaults to Limits if that is explicitly specified, otherwise to an implementation-defined value. Requests cannot exceed Limits. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+        "type": "object"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements/properties/requests",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "path": "/Deployment/spec/template/spec/containers/*/resources/requests/*",
+      "reference": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements/properties/requests/additionalProperties",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/containers/*/resources/requests/*",
+      "schema": {
+        "description": "Quantity is a fixed-point representation of a number. It provides convenient marshaling/unmarshaling in JSON and YAML, in addition to String() and AsInt64() accessors.\n\nThe serialization format is:\n\n``` <quantity>        ::= <signedNumber><suffix>\n\n\t(Note that <suffix> may be empty, from the \"\" case in <decimalSI>.)\n\n<digit>           ::= 0 | 1 | ... | 9 <digits>          ::= <digit> | <digit><digits> <number>          ::= <digits> | <digits>.<digits> | <digits>. | .<digits> <sign>            ::= \"+\" | \"-\" <signedNumber>    ::= <number> | <sign><number> <suffix>          ::= <binarySI> | <decimalExponent> | <decimalSI> <binarySI>        ::= Ki | Mi | Gi | Ti | Pi | Ei\n\n\t(International System of units; See: http://physics.nist.gov/cuu/Units/binary.html)\n\n<decimalSI>       ::= m | \"\" | k | M | G | T | P | E\n\n\t(Note that 1024 = 1Ki but 1000 = 1k; I didn't choose the capitalization.)\n\n<decimalExponent> ::= \"e\" <signedNumber> | \"E\" <signedNumber> ```\n\nNo matter which of the three exponent forms is used, no quantity may represent a number greater than 2^63-1 in magnitude, nor may it have more than 3 decimal places. Numbers larger or more precise will be capped or rounded up. (E.g.: 0.1m will rounded up to 1m.) This may be extended in the future if we require larger or smaller quantities.\n\nWhen a Quantity is parsed from a string, it will remember the type of suffix it had, and will use the same type again when it is serialized.\n\nBefore serializing, Quantity will be put in \"canonical form\". This means that Exponent/suffix will be adjusted up or down (with a corresponding increase or decrease in Mantissa) such that:\n\n- No precision is lost - No fractional digits will be emitted - The exponent (or suffix) is as large as possible.\n\nThe sign will be omitted unless the number is negative.\n\nExamples:\n\n- 1.5 will be serialized as \"1500m\" - 1.5Gi will be serialized as \"1536Mi\"\n\nNote that the quantity will NEVER be internally represented by a floating point number. That is the whole point of this exercise.\n\nNon-canonical values will still parse as long as they are well formed, but will be re-emitted in their canonical form. (So always use canonical form, or don't diff.)\n\nThis format is intended to make it difficult to use these numbers without writing some sort of special handling code in the hopes that that will cause implementors to also use a fixed point implementation.",
+        "type": "string"
+      },
+      "schemaPointer": "/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/containers/*/resources/limits",
+      "schema": {
+        "description": "Limits describes the maximum amount of compute resources allowed. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+        "type": "object"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements/properties/limits",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "path": "/Deployment/spec/template/spec/containers/*/resources/limits/*",
+      "reference": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements/properties/limits/additionalProperties",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/containers/*/resources/limits/*",
+      "schema": {
+        "description": "Quantity is a fixed-point representation of a number. It provides convenient marshaling/unmarshaling in JSON and YAML, in addition to String() and AsInt64() accessors.\n\nThe serialization format is:\n\n``` <quantity>        ::= <signedNumber><suffix>\n\n\t(Note that <suffix> may be empty, from the \"\" case in <decimalSI>.)\n\n<digit>           ::= 0 | 1 | ... | 9 <digits>          ::= <digit> | <digit><digits> <number>          ::= <digits> | <digits>.<digits> | <digits>. | .<digits> <sign>            ::= \"+\" | \"-\" <signedNumber>    ::= <number> | <sign><number> <suffix>          ::= <binarySI> | <decimalExponent> | <decimalSI> <binarySI>        ::= Ki | Mi | Gi | Ti | Pi | Ei\n\n\t(International System of units; See: http://physics.nist.gov/cuu/Units/binary.html)\n\n<decimalSI>       ::= m | \"\" | k | M | G | T | P | E\n\n\t(Note that 1024 = 1Ki but 1000 = 1k; I didn't choose the capitalization.)\n\n<decimalExponent> ::= \"e\" <signedNumber> | \"E\" <signedNumber> ```\n\nNo matter which of the three exponent forms is used, no quantity may represent a number greater than 2^63-1 in magnitude, nor may it have more than 3 decimal places. Numbers larger or more precise will be capped or rounded up. (E.g.: 0.1m will rounded up to 1m.) This may be extended in the future if we require larger or smaller quantities.\n\nWhen a Quantity is parsed from a string, it will remember the type of suffix it had, and will use the same type again when it is serialized.\n\nBefore serializing, Quantity will be put in \"canonical form\". This means that Exponent/suffix will be adjusted up or down (with a corresponding increase or decrease in Mantissa) such that:\n\n- No precision is lost - No fractional digits will be emitted - The exponent (or suffix) is as large as possible.\n\nThe sign will be omitted unless the number is negative.\n\nExamples:\n\n- 1.5 will be serialized as \"1500m\" - 1.5Gi will be serialized as \"1536Mi\"\n\nNote that the quantity will NEVER be internally represented by a floating point number. That is the whole point of this exercise.\n\nNon-canonical values will still parse as long as they are well formed, but will be re-emitted in their canonical form. (So always use canonical form, or don't diff.)\n\nThis format is intended to make it difficult to use these numbers without writing some sort of special handling code in the hopes that that will cause implementors to also use a fixed point implementation.",
+        "type": "string"
+      },
+      "schemaPointer": "/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "excludedFields": [
+        "claims"
+      ],
+      "path": "/Deployment/spec/template/spec/containers/*/resources",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "path": "/Deployment/spec/template/spec/initContainers/*/env/*/valueFrom",
+      "reference": "#/definitions/io.k8s.api.core.v1.EnvVarSource",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.EnvVar/properties/valueFrom",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/initContainers/*/env/*/valueFrom",
+      "schema": {
+        "description": "Source for the environment variable's value. Cannot be used if value is not empty.",
+        "type": "object"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.EnvVarSource",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "path": "/Deployment/spec/template/spec/initContainers/*/env/*/valueFrom/secretKeyRef",
+      "reference": "#/definitions/io.k8s.api.core.v1.SecretKeySelector",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.EnvVarSource/properties/secretKeyRef",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [
+        "x-kubernetes-map-type"
+      ],
+      "path": "/Deployment/spec/template/spec/initContainers/*/env/*/valueFrom/secretKeyRef",
+      "schema": {
+        "description": "Selects a key of a secret in the pod's namespace",
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "x-kubernetes-map-type": "atomic"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.SecretKeySelector",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/initContainers/*/env/*/valueFrom/secretKeyRef/name",
+      "schema": {
+        "description": "Name of the referent. This field is effectively required, but due to backwards compatibility is allowed to be empty. Instances of this type with an empty value here are almost certainly wrong. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names",
+        "type": "string"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.SecretKeySelector/properties/name",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/initContainers/*/env/*/valueFrom/secretKeyRef/key",
+      "schema": {
+        "description": "The key of the secret to select from.  Must be a valid secret key.",
+        "type": "string"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.SecretKeySelector/properties/key",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/initContainers/*/env/*/valueFrom/secretKeyRef/optional",
+      "schema": {
+        "description": "Specify whether the Secret or its key must be defined",
+        "type": "boolean"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.SecretKeySelector/properties/optional",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "excludedFields": [],
+      "path": "/Deployment/spec/template/spec/initContainers/*/env/*/valueFrom/secretKeyRef",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.SecretKeySelector",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "excludedFields": [
+        "configMapKeyRef",
+        "fieldRef",
+        "fileKeyRef",
+        "resourceFieldRef"
+      ],
+      "path": "/Deployment/spec/template/spec/initContainers/*/env/*/valueFrom",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.EnvVarSource",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "path": "/Deployment/spec/template/spec/initContainers/*/resources",
+      "reference": "#/definitions/io.k8s.api.core.v1.ResourceRequirements",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.Container/properties/resources",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/initContainers/*/resources",
+      "schema": {
+        "description": "Compute Resources required by this container. Cannot be updated. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+        "type": "object"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/initContainers/*/resources/requests",
+      "schema": {
+        "description": "Requests describes the minimum amount of compute resources required. If Requests is omitted for a container, it defaults to Limits if that is explicitly specified, otherwise to an implementation-defined value. Requests cannot exceed Limits. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+        "type": "object"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements/properties/requests",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "path": "/Deployment/spec/template/spec/initContainers/*/resources/requests/*",
+      "reference": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements/properties/requests/additionalProperties",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/initContainers/*/resources/requests/*",
+      "schema": {
+        "description": "Quantity is a fixed-point representation of a number. It provides convenient marshaling/unmarshaling in JSON and YAML, in addition to String() and AsInt64() accessors.\n\nThe serialization format is:\n\n``` <quantity>        ::= <signedNumber><suffix>\n\n\t(Note that <suffix> may be empty, from the \"\" case in <decimalSI>.)\n\n<digit>           ::= 0 | 1 | ... | 9 <digits>          ::= <digit> | <digit><digits> <number>          ::= <digits> | <digits>.<digits> | <digits>. | .<digits> <sign>            ::= \"+\" | \"-\" <signedNumber>    ::= <number> | <sign><number> <suffix>          ::= <binarySI> | <decimalExponent> | <decimalSI> <binarySI>        ::= Ki | Mi | Gi | Ti | Pi | Ei\n\n\t(International System of units; See: http://physics.nist.gov/cuu/Units/binary.html)\n\n<decimalSI>       ::= m | \"\" | k | M | G | T | P | E\n\n\t(Note that 1024 = 1Ki but 1000 = 1k; I didn't choose the capitalization.)\n\n<decimalExponent> ::= \"e\" <signedNumber> | \"E\" <signedNumber> ```\n\nNo matter which of the three exponent forms is used, no quantity may represent a number greater than 2^63-1 in magnitude, nor may it have more than 3 decimal places. Numbers larger or more precise will be capped or rounded up. (E.g.: 0.1m will rounded up to 1m.) This may be extended in the future if we require larger or smaller quantities.\n\nWhen a Quantity is parsed from a string, it will remember the type of suffix it had, and will use the same type again when it is serialized.\n\nBefore serializing, Quantity will be put in \"canonical form\". This means that Exponent/suffix will be adjusted up or down (with a corresponding increase or decrease in Mantissa) such that:\n\n- No precision is lost - No fractional digits will be emitted - The exponent (or suffix) is as large as possible.\n\nThe sign will be omitted unless the number is negative.\n\nExamples:\n\n- 1.5 will be serialized as \"1500m\" - 1.5Gi will be serialized as \"1536Mi\"\n\nNote that the quantity will NEVER be internally represented by a floating point number. That is the whole point of this exercise.\n\nNon-canonical values will still parse as long as they are well formed, but will be re-emitted in their canonical form. (So always use canonical form, or don't diff.)\n\nThis format is intended to make it difficult to use these numbers without writing some sort of special handling code in the hopes that that will cause implementors to also use a fixed point implementation.",
+        "type": "string"
+      },
+      "schemaPointer": "/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/initContainers/*/resources/limits",
+      "schema": {
+        "description": "Limits describes the maximum amount of compute resources allowed. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+        "type": "object"
+      },
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements/properties/limits",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "path": "/Deployment/spec/template/spec/initContainers/*/resources/limits/*",
+      "reference": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements/properties/limits/additionalProperties",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "jvmEnforced": [
+        "type",
+        "enum",
+        "required",
+        "nullable"
+      ],
+      "offlineOnlyOrUnimplemented": [],
+      "path": "/Deployment/spec/template/spec/initContainers/*/resources/limits/*",
+      "schema": {
+        "description": "Quantity is a fixed-point representation of a number. It provides convenient marshaling/unmarshaling in JSON and YAML, in addition to String() and AsInt64() accessors.\n\nThe serialization format is:\n\n``` <quantity>        ::= <signedNumber><suffix>\n\n\t(Note that <suffix> may be empty, from the \"\" case in <decimalSI>.)\n\n<digit>           ::= 0 | 1 | ... | 9 <digits>          ::= <digit> | <digit><digits> <number>          ::= <digits> | <digits>.<digits> | <digits>. | .<digits> <sign>            ::= \"+\" | \"-\" <signedNumber>    ::= <number> | <sign><number> <suffix>          ::= <binarySI> | <decimalExponent> | <decimalSI> <binarySI>        ::= Ki | Mi | Gi | Ti | Pi | Ei\n\n\t(International System of units; See: http://physics.nist.gov/cuu/Units/binary.html)\n\n<decimalSI>       ::= m | \"\" | k | M | G | T | P | E\n\n\t(Note that 1024 = 1Ki but 1000 = 1k; I didn't choose the capitalization.)\n\n<decimalExponent> ::= \"e\" <signedNumber> | \"E\" <signedNumber> ```\n\nNo matter which of the three exponent forms is used, no quantity may represent a number greater than 2^63-1 in magnitude, nor may it have more than 3 decimal places. Numbers larger or more precise will be capped or rounded up. (E.g.: 0.1m will rounded up to 1m.) This may be extended in the future if we require larger or smaller quantities.\n\nWhen a Quantity is parsed from a string, it will remember the type of suffix it had, and will use the same type again when it is serialized.\n\nBefore serializing, Quantity will be put in \"canonical form\". This means that Exponent/suffix will be adjusted up or down (with a corresponding increase or decrease in Mantissa) such that:\n\n- No precision is lost - No fractional digits will be emitted - The exponent (or suffix) is as large as possible.\n\nThe sign will be omitted unless the number is negative.\n\nExamples:\n\n- 1.5 will be serialized as \"1500m\" - 1.5Gi will be serialized as \"1536Mi\"\n\nNote that the quantity will NEVER be internally represented by a floating point number. That is the whole point of this exercise.\n\nNon-canonical values will still parse as long as they are well formed, but will be re-emitted in their canonical form. (So always use canonical form, or don't diff.)\n\nThis format is intended to make it difficult to use these numbers without writing some sort of special handling code in the hopes that that will cause implementors to also use a fixed point implementation.",
+        "type": "string"
+      },
+      "schemaPointer": "/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity",
+      "source": "kubernetes-v1.35.0-swagger.json"
+    },
+    {
+      "excludedFields": [
+        "claims"
+      ],
+      "path": "/Deployment/spec/template/spec/initContainers/*/resources",
+      "schemaPointer": "/definitions/io.k8s.api.core.v1.ResourceRequirements",
       "source": "kubernetes-v1.35.0-swagger.json"
     }
   ],

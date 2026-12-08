@@ -23,6 +23,21 @@ class PodSpec {
     @Builder.Method void nullRestartPolicy() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodSpec/properties/restartPolicy: field is not nullable") }
     @Builder.Method void omitRestartPolicy() { restartPolicySlot = null; restartPolicyPresence = PresenceState.ABSENT }
 
+    /** ServiceAccountName is the name of the ServiceAccount to use to run this pod. More info: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/ */
+    @TargetField(name="serviceAccountName", operation="serviceAccountName", presence="serviceAccountNamePresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodSpec/properties/serviceAccountName", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="serviceAccountNameItem")
+    @Field(FieldType.PROTECTED) @Struct.Ignore
+    String serviceAccountNameSlot
+    @Field(FieldType.PROTECTED) @Struct.Ignore
+    PresenceState serviceAccountNamePresence = PresenceState.ABSENT
+    String getServiceAccountName() { serviceAccountNamePresence == PresenceState.VALUE ? serviceAccountNameSlot : null }
+    @Builder.Method void serviceAccountName(String supplied) {
+        if (supplied == null) { nullServiceAccountName(); return }
+        serviceAccountNameSlot = supplied
+        serviceAccountNamePresence = PresenceState.VALUE
+    }
+    @Builder.Method void nullServiceAccountName() { throw new IllegalArgumentException("/Deployment/spec/template/spec/serviceAccountName (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodSpec/properties/serviceAccountName): field is not nullable") }
+    @Builder.Method void omitServiceAccountName() { serviceAccountNameSlot = null; serviceAccountNamePresence = PresenceState.ABSENT }
+
     /** List of containers belonging to the pod. Containers cannot currently be added or removed. There must be at least one container in a Pod. Cannot be updated. */
     @TargetField(name="containers", operation="containers", presence="containersPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodSpec/properties/containers", shape=FieldShape.OBJECT_LIST, valueType=Container, nullable=false, required=true, itemOperation="container")
     @Field(FieldType.PROTECTED) @Struct.Ignore
