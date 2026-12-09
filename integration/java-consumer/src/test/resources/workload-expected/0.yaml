@@ -5,6 +5,7 @@ metadata:
   name: "sample"
 spec:
   replicas: 2
+  revisionHistoryLimit: 2
   selector:
     matchLabels:
       app: "sample"
@@ -50,7 +51,21 @@ spec:
               topologyKey: "kubernetes.io/hostname"
             weight: 50
       containers:
-      - image: "example/application:1"
+      - env:
+        - name: "APP_MODE"
+          value: "production"
+        - name: "DB_PASSWORD"
+          valueFrom:
+            secretKeyRef:
+              key: "db-password"
+              name: "app-credentials"
+        - name: "API_TOKEN"
+          valueFrom:
+            secretKeyRef:
+              key: "api-token"
+              name: "app-credentials"
+              optional: true
+        image: "example/application:1"
         livenessProbe:
           failureThreshold: 3
           initialDelaySeconds: 10
@@ -70,6 +85,13 @@ spec:
             port: "http"
           periodSeconds: 5
           timeoutSeconds: 2
+        resources:
+          limits:
+            cpu: "1"
+            memory: "512Mi"
+          requests:
+            cpu: "250m"
+            memory: "256Mi"
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -96,8 +118,20 @@ spec:
         command:
         - "sh"
         - "-c"
+        env:
+        - name: "SEED"
+          valueFrom:
+            secretKeyRef:
+              key: "seed"
+              name: "app-credentials"
+              optional: false
         image: "busybox:1.37"
         name: "prepare"
+        resources:
+          limits:
+            cpu: "100m"
+            memory: "64Mi"
+          requests: {}
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
@@ -109,6 +143,7 @@ spec:
         runAsGroup: 1000
         runAsNonRoot: true
         runAsUser: 1000
+      serviceAccountName: "sample-runner"
       volumes:
       - configMap:
           defaultMode: 420
