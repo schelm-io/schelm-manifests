@@ -574,6 +574,7 @@ GitHub OIDC identity. The authentication step runs after qualification with
 its short-lived token scoped to the scanner step. Analysis is advisory. On
 main the scanner uses the qualified revision. A same-repository PR targeting
 main is eligible when its head tree matches the qualified merge tree and the
-fetched target matches the PR event. Fork and Dependabot PRs still qualify
-and publish coverage artifacts. The artifact includes the scan revision and
+fetched target matches the PR event. Fork and Dependabot PRs use the
+same reusable qualification job with `contents: read` and without OIDC
+permission. They still publish coverage artifacts. The artifact includes the scan revision and
 scanner task receipt when available.
