@@ -16,49 +16,32 @@ permissions:
 
 jobs:
   check:
-    name: Build and test manifests
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: manifests
-          persist-credentials: false
+    if: >-
+      ${{ github.actor != 'dependabot[bot]' &&
+      github.repository == 'schelm-io/schelm-manifests' &&
+      (github.ref == 'refs/heads/main' ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.base.ref == 'main' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login != 'dependabot[bot]'))
+      }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/qualify.yml
+    with:
+      sonar: true
 
-      - name: Require an exact engine revision
-        env:
-          ENGINE_REVISION: ${{ vars.SCHELM_ENGINE_REVISION }}
-        run: '[[ "$ENGINE_REVISION" =~ ^[0-9a-f]{40}$ ]]'
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: schelm-io/schelm
-          ref: ${{ vars.SCHELM_ENGINE_REVISION }}
-          path: engine
-          persist-credentials: false
-
-      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-
-      - name: Compile and validate maintained targets
-        shell: bash
-        run: |
-          tools="$(mktemp -d)"
-          cd "$tools"
-          curl -fsSLO https://github.com/yannh/kubeconform/releases/download/v0.7.0/CHECKSUMS
-          curl -fsSLO https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz
-          grep 'kubeconform-linux-amd64.tar.gz' CHECKSUMS | sha256sum -c
-          tar -xzf kubeconform-linux-amd64.tar.gz kubeconform
-          export PATH="$tools:$PATH"
-          python3 -m venv "$tools/validator"
-          "$tools/validator/bin/pip" install -r "$GITHUB_WORKSPACE/engine/qualification/yaml-validation-requirements.txt"
-          export SCHELM_TARGETS_PYTHON="$tools/validator/bin/python"
-          export GRADLE_OPTS="${GRADLE_OPTS:-} -Dmaven.repo.local=$tools/maven-local"
-          cd "$GITHUB_WORKSPACE"
-          engine/gradlew -p engine publishToMavenLocal --console=plain
-          manifests/gradlew -p manifests -I "$GITHUB_WORKSPACE/engine/qualification/groovy-baseline.gradle" \
-            check publishToMavenLocal --console=plain
+  check-without-oidc:
+    if: >-
+      ${{ !(github.actor != 'dependabot[bot]' &&
+      github.repository == 'schelm-io/schelm-manifests' &&
+      (github.ref == 'refs/heads/main' ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.base.ref == 'main' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login != 'dependabot[bot]'))
+      ) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/qualify.yml
