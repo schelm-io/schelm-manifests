@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: Apache-2.0
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
+import org.gradle.testing.jacoco.tasks.JacocoReport
+
+apply plugin: 'jacoco'
+repositories { mavenCentral() }
+jacoco.toolVersion = '0.8.16'
+
+def library = evaluationDependsOn(':schelm-manifests-kubernetes-strimzi')
+def consumer = evaluationDependsOn(':java-consumer')
+def production = [library.sourceSets.main, library.sourceSets.metadata]
+def reportFile = layout.buildDirectory.file('reports/jacoco/manifestsCoverage/manifestsCoverage.xml')
+def coverageEnabled = providers.gradleProperty('schelmManifestsCoverage').map { it.toBoolean() }.getOrElse(false)
+def workers = [library.tasks.named('test', Test), consumer.tasks.named('test', Test),
+    library.tasks.named('recordLibraryMetadata', JavaExec)]
+
+if (coverageEnabled) {
+    [library, consumer].each {
+        it.pluginManager.apply('jacoco')
+        it.jacoco.toolVersion = '0.8.16'
+    }
+    workers.last().configure { library.jacoco.applyTo(it) }
+    workers.each { worker ->
+        worker.configure { it.extensions.getByType(JacocoTaskExtension).includes = ['io.schelm.*'] }
+    }
+}
+
+tasks.register('manifestsCoverage', JacocoReport) {
+    group = 'verification'
+    description = 'Report coverage collected by the existing manifests qualification.'
+    classDirectories.from(production.collectMany { it.output.classesDirs.files })
+    sourceDirectories.from(production.collectMany { it.allSource.srcDirs })
+    if (coverageEnabled) {
+        executionData.from(providers.provider {
+            workers.collect { it.get().extensions.getByType(JacocoTaskExtension).destinationFile }
+        })
+        mustRunAfter(workers)
+    }
+    reports {
+        xml.required = true
+        xml.outputLocation = reportFile
+        html.required = false
+        csv.required = false
+    }
+}
+
+// The handwritten metadata recorder lives outside the library's projectDir.
+subprojects { module -> module.sonar { skipProject = true } }
+sonar {
+    properties {
+        property 'sonar.sources', [library.file('src/main/groovy')] +
+            library.sourceSets.metadata.allJava.srcDirs.findAll { it.isDirectory() }
+        property 'sonar.tests', [library.file('src/test/groovy'), consumer.file('src/test/groovy')]
+        property 'sonar.java.binaries', production.collectMany { it.output.classesDirs.files }
+            .findAll { it.isDirectory() }
+        property 'sonar.java.libraries', library.sourceSets.metadata.compileClasspath.files
+        property 'sonar.coverage.jacoco.xmlReportPaths', reportFile.get().asFile.absolutePath
+    }
+}

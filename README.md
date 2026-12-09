@@ -553,3 +553,27 @@ applies only the header step. Build outputs, the Gradle Wrapper, original
 definitions, data and documentation are outside this check. The published
 binary and sources JARs both carry the original definitions, upstream license
 texts and provenance.
+
+## Analysis and coverage
+
+CI collects JaCoCo coverage from the existing maintained-library tests, the
+independent consumer tests that use the finished target JAR, and the Java
+process that records library metadata. The report covers the maintained
+Groovy Schemas and handwritten Java metadata tooling. Separate fixtures,
+pinned upstream definitions, generated output, and the opt-in bootstrap
+build are outside the production source scope. Generated AST bodies can
+affect the JaCoCo counters attributed to their owning Groovy source files.
+
+The report step reads the completed executions and publishes a
+`manifests-coverage` artifact with the exact Manifests and Engine revisions.
+Original-schema validation and the published consumer assertions remain
+separate evidence of product behavior.
+
+The SonarQube Cloud project uses CI-based analysis and the bound project's
+GitHub OIDC identity. The authentication step runs after qualification with
+its short-lived token scoped to the scanner step. Analysis is advisory. On
+main the scanner uses the qualified revision. A same-repository PR targeting
+main is eligible when its head tree matches the qualified merge tree and the
+fetched target matches the PR event. Fork and Dependabot PRs still qualify
+and publish coverage artifacts. The artifact includes the scan revision and
+scanner task receipt when available.
