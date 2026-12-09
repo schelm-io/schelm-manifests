@@ -9,11 +9,13 @@ render(Deployment) {
     metadata { name workloadName }
     spec {
         replicas 2
+        revisionHistoryLimit 2
         strategy { type 'RollingUpdate'; rollingUpdate { maxSurge '25%'; maxUnavailable 0 } }
         selector { matchLabel 'app', workloadName }
         template {
             metadata { label 'app', workloadName }
             spec {
+                serviceAccountName 'sample-runner'
                 securityContext { runAsNonRoot true; runAsUser 1000; runAsGroup 1000; fsGroup 1000 }
                 volumes {
                     volume { name 'config'; configMap { name runtimeConfigName; defaultMode 420; items { item { key 'APP_MODE'; path 'mode' } } } }
@@ -23,6 +25,8 @@ render(Deployment) {
                 }
                 initContainers { initContainer {
                     name 'prepare'; image 'busybox:1.37'
+                    resources { emptyRequests(); limits cpu: '100m', memory: '64Mi' }
+                    env { entry { name 'SEED'; valueFrom { secretKeyRef { name 'app-credentials'; key 'seed'; optional false } } } }
                     command { commandItem 'sh'; commandItem '-c' }
                     args { argsItem 'echo prepared > /scratch/ready' }
                     volumeMounts { volumeMount { name 'scratch'; mountPath '/scratch' } }
@@ -31,6 +35,12 @@ render(Deployment) {
                 containers { container {
                     name 'app'; image 'example/application:1'
                     ports { port { name 'http'; containerPort 8080; protocol 'TCP' } }
+                    resources { requests cpu: '250m', memory: '256Mi'; limits cpu: '1', memory: '512Mi' }
+                    env {
+                        entry { name 'APP_MODE'; value 'production' }
+                        entry { name 'DB_PASSWORD'; valueFrom { secretKeyRef { name 'app-credentials'; key 'db-password' } } }
+                        entry { name 'API_TOKEN'; valueFrom { secretKeyRef { name 'app-credentials'; key 'api-token'; optional true } } }
+                    }
                     volumeMounts {
                         volumeMount { name 'config'; mountPath '/etc/app'; readOnly true }
                         volumeMount { name 'scratch'; mountPath '/scratch' }

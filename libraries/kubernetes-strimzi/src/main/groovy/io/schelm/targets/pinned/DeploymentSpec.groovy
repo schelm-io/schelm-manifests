@@ -24,6 +24,22 @@ class DeploymentSpec {
     @Builder.Method void nullReplicas() { throw new IllegalArgumentException("/Deployment/spec/replicas (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.apps.v1.DeploymentSpec/properties/replicas): field is not nullable") }
     @Builder.Method void omitReplicas() { replicasSlot = null; replicasPresence = PresenceState.ABSENT }
 
+    /** The number of old ReplicaSets to retain to allow rollback. This is a pointer to distinguish between explicit zero and not specified. Defaults to 10. */
+    @TargetField(name="revisionHistoryLimit", operation="revisionHistoryLimit", presence="revisionHistoryLimitPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.apps.v1.DeploymentSpec/properties/revisionHistoryLimit", shape=FieldShape.SCALAR, valueType=Integer, nullable=false, required=false, itemOperation="revisionHistoryLimitItem")
+    @Field(FieldType.PROTECTED) @Struct.Ignore
+    Integer revisionHistoryLimitSlot
+    @Field(FieldType.PROTECTED) @Struct.Ignore
+    PresenceState revisionHistoryLimitPresence = PresenceState.ABSENT
+    Integer getRevisionHistoryLimit() { revisionHistoryLimitPresence == PresenceState.VALUE ? revisionHistoryLimitSlot : null }
+    @Builder.Method void revisionHistoryLimit(Integer supplied) {
+        if (supplied == null) { nullRevisionHistoryLimit(); return }
+        revisionHistoryLimitSlot = TargetValues.int32(supplied, "/Deployment/spec/revisionHistoryLimit (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.apps.v1.DeploymentSpec/properties/revisionHistoryLimit)")
+        revisionHistoryLimitPresence = PresenceState.VALUE
+    }
+    @Builder.Method void revisionHistoryLimit(Number supplied) { if (supplied == null) { nullRevisionHistoryLimit(); return }; revisionHistoryLimit(TargetValues.int32(supplied, "/Deployment/spec/revisionHistoryLimit (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.apps.v1.DeploymentSpec/properties/revisionHistoryLimit)")) }
+    @Builder.Method void nullRevisionHistoryLimit() { throw new IllegalArgumentException("/Deployment/spec/revisionHistoryLimit (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.apps.v1.DeploymentSpec/properties/revisionHistoryLimit): field is not nullable") }
+    @Builder.Method void omitRevisionHistoryLimit() { revisionHistoryLimitSlot = null; revisionHistoryLimitPresence = PresenceState.ABSENT }
+
     /** Indicates that the deployment is paused. */
     @TargetField(name="paused", operation="paused", presence="pausedPresence", schemaPath="/Deployment/spec/paused (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.apps.v1.DeploymentSpec/properties/paused)", shape=FieldShape.SCALAR, valueType=Boolean, nullable=false, required=false, itemOperation="pausedItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore

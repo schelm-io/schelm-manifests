@@ -38,4 +38,19 @@ class EnvVar {
     @Builder.Method void nullValue() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.EnvVar/properties/value: field is not nullable") }
     @Builder.Method void omitValue() { valueSlot = null; valuePresence = PresenceState.ABSENT }
 
+    /** Source for the environment variable's value. Cannot be used if value is not empty. */
+    @TargetField(name="valueFrom", operation="valueFrom", presence="valueFromPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.EnvVarSource", shape=FieldShape.OBJECT, valueType=EnvVarSource, nullable=false, required=false, itemOperation="valueFromItem")
+    @Field(FieldType.PROTECTED) @Struct.Ignore
+    EnvVarSource valueFromSlot
+    @Field(FieldType.PROTECTED) @Struct.Ignore
+    PresenceState valueFromPresence = PresenceState.ABSENT
+    EnvVarSource getValueFrom() { valueFromPresence == PresenceState.VALUE ? valueFromSlot : null }
+    @Builder.Method void valueFrom(@DelegatesToBuilder(EnvVarSource) Closure<?> body) {
+        if (body == null) { nullValueFrom(); return }
+        valueFromSlot(body)
+        valueFromPresence = PresenceState.VALUE
+    }
+    @Builder.Method void nullValueFrom() { throw new IllegalArgumentException("/Deployment/spec/template/spec/containers/*/env/*/valueFrom (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.EnvVarSource): field is not nullable") }
+    @Builder.Method void omitValueFrom() { valueFromSlot = null; valueFromPresence = PresenceState.ABSENT }
+
 }

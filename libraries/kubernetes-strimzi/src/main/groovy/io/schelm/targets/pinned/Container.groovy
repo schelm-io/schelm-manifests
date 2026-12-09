@@ -117,6 +117,21 @@ class Container {
     @Builder.Method void nullImagePullPolicy() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.Container/properties/imagePullPolicy: field is not nullable") }
     @Builder.Method void omitImagePullPolicy() { imagePullPolicySlot = null; imagePullPolicyPresence = PresenceState.ABSENT }
 
+    /** Compute Resources required by this container. Cannot be updated. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ */
+    @TargetField(name="resources", operation="resources", presence="resourcesPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ResourceRequirements", shape=FieldShape.OBJECT, valueType=ResourceRequirements, nullable=false, required=false, itemOperation="resourcesItem")
+    @Field(FieldType.PROTECTED) @Struct.Ignore
+    ResourceRequirements resourcesSlot
+    @Field(FieldType.PROTECTED) @Struct.Ignore
+    PresenceState resourcesPresence = PresenceState.ABSENT
+    ResourceRequirements getResources() { resourcesPresence == PresenceState.VALUE ? resourcesSlot : null }
+    @Builder.Method void resources(@DelegatesToBuilder(ResourceRequirements) Closure<?> body) {
+        if (body == null) { nullResources(); return }
+        resourcesSlot(body)
+        resourcesPresence = PresenceState.VALUE
+    }
+    @Builder.Method void nullResources() { throw new IllegalArgumentException("/Deployment/spec/template/spec/containers/*/resources (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ResourceRequirements): field is not nullable") }
+    @Builder.Method void omitResources() { resourcesSlot = null; resourcesPresence = PresenceState.ABSENT }
+
     /** Pod volumes to mount into the container's filesystem. Cannot be updated. */
     @TargetField(name="volumeMounts", operation="volumeMounts", presence="volumeMountsPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.Container/properties/volumeMounts", shape=FieldShape.OBJECT_LIST, valueType=VolumeMount, nullable=false, required=false, itemOperation="volumeMount")
     @Field(FieldType.PROTECTED) @Struct.Ignore
