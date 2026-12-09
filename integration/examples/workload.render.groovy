@@ -25,6 +25,8 @@ render(Deployment) {
                 }
                 initContainers { initContainer {
                     name 'prepare'; image 'busybox:1.37'
+                    resources { emptyRequests(); limits cpu: '100m', memory: '64Mi' }
+                    env { entry { name 'SEED'; valueFrom { secretKeyRef { name 'app-credentials'; key 'seed'; optional false } } } }
                     command { commandItem 'sh'; commandItem '-c' }
                     args { argsItem 'echo prepared > /scratch/ready' }
                     volumeMounts { volumeMount { name 'scratch'; mountPath '/scratch' } }

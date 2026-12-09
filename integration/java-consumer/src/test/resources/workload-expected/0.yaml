@@ -118,8 +118,20 @@ spec:
         command:
         - "sh"
         - "-c"
+        env:
+        - name: "SEED"
+          valueFrom:
+            secretKeyRef:
+              key: "seed"
+              name: "app-credentials"
+              optional: false
         image: "busybox:1.37"
         name: "prepare"
+        resources:
+          limits:
+            cpu: "100m"
+            memory: "64Mi"
+          requests: {}
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true

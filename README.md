@@ -177,6 +177,12 @@ selectors and arbitrary extra kinds/fields remain outside this bounded set.
 Original schemas can contain constraints on excluded fields; their retention
 does not make those fields authorable or their constraints locally executable.
 
+Local validation covers structure and presence only. The Builders keep quantity spellings as given
+(`'250m'`, `'1'`), distinguish absent, `false`/`true` and empty values (for example `optional`
+and `emptyRequests()`), and the wire check rejects a missing required key such as `secretKeyRef.key`.
+Kubernetes still owns the semantic rules, for example that requests cannot exceed limits, quantity
+grammar, or that a nonempty `env.value` cannot be combined with `valueFrom`.
+
 ### IntOrString and structured input
 
 `IntOrString` in `target-support` is an immutable int32-or-String value, not an

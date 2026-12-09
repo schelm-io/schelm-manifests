@@ -45,6 +45,61 @@ class PresenceSpec extends Specification {
         container.resources.limits == [cpu: '1']
     }
 
+    def 'secretKeyRef optional distinguishes false from omission'() {
+        given:
+        def explicitFalse = SecretKeySelector.Create.With { name 's'; key 'k'; optional false }
+        def explicitTrue = SecretKeySelector.Create.With { name 's'; key 'k'; optional true }
+        def omitted = SecretKeySelector.Create.With { name 's'; key 'k' }
+        def reset = SecretKeySelector.Create.With { name 's'; key 'k'; optional true; omitOptional() }
+        expect:
+        explicitFalse.optional == false
+        explicitTrue.optional == true
+        omitted.optional == null
+        reset.optional == null
+    }
+
+    def 'empty requests are written while omitted requests stay absent, and the stored maps are independent copies'() {
+        given:
+        Map supplied = [cpu: '250m']
+        def empty = ResourceRequirements.Create.With { emptyRequests(); limits cpu: '1' }
+        def omitted = ResourceRequirements.Create.With { limits cpu: '1' }
+        def sized = ResourceRequirements.Create.With { requests supplied }
+        def donor = ResourceRequirements.Create.With { requests cpu: '100m' }
+        def copy = ResourceRequirements.Create.With { copyFrom donor; requestsEntry 'memory', 'copy-only' }
+
+        when:
+        supplied.cpu = 'changed'
+
+        then:
+        empty.requests == [:]
+        omitted.requests == null
+        sized.requests == [cpu: '250m']
+        copy.requests == [cpu: '100m', memory: 'copy-only']
+        donor.requests == [cpu: '100m']
+    }
+
+    def 'a Secret selector without its key is rejected when the resource is exported'() {
+        given:
+        def deployment = Deployment.Create.With {
+            apiVersion 'apps/v1'; kind 'Deployment'
+            metadata { name 'sample' }
+            spec {
+                selector { matchLabel 'app', 'sample' }
+                template { spec { containers { container {
+                    name 'app'
+                    env { entry { name 'TOKEN'; valueFrom { secretKeyRef { name 'credentials' } } } }
+                } } } }
+            }
+        }
+
+        when:
+        TargetWire.document(deployment)
+        then:
+        def failure = thrown(IllegalArgumentException)
+        failure.message.contains('secretKeyRef/key')
+        failure.message.contains('required field is absent')
+    }
+
     @CompileStatic
     private static DeploymentSpec typedNumber(Number supplied) {
         DeploymentSpec.Create.With { replicas supplied }
