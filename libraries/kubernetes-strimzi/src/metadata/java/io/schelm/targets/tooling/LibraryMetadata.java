@@ -63,7 +63,7 @@ public final class LibraryMetadata {
         String hash = sha(String.join("\n", signatures).getBytes(StandardCharsets.UTF_8));
         Map<String,Object> manifest = new LinkedHashMap<>();
         manifest.put("identity", "compiled-public-signatures-v1"); manifest.put("sha256", hash);
-        manifest.put("java", 21); manifest.put("groovy", "5.1.3"); manifest.put("klumAST", "4.3.0-m.2");
+        manifest.put("java", 21); manifest.put("groovy", "5.1.3"); manifest.put("klumAST", "4.3.0-m.3");
         manifest.put("signatures", signatures);
         Files.createDirectories(output);
         json.writeValue(output.resolve("abi.json").toFile(), manifest);
