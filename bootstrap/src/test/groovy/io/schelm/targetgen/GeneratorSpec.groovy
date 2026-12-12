@@ -56,13 +56,14 @@ class GeneratorSpec extends Specification {
              ('kafkauser-strimzi-1.3.0.yml'): TargetGenerator.sha(Files.readAllBytes(definitions.resolve('kafkauser-strimzi-1.3.0.yml')))]
         manifest.selection.resources*.kind == ['Deployment', 'KafkaTopic', 'ConfigMap', 'Service', 'KafkaUser']
         manifest.coverage.any { it.path == '/Deployment/spec/template/spec/containers/*/ports/*/containerPort' }
-        manifest.coverage.any { it.path == '/Deployment/spec' && it.excludedFields?.contains('revisionHistoryLimit') }
+        manifest.coverage.any { it.path == '/Deployment/spec' && it.excludedFields?.contains('progressDeadlineSeconds') }
         manifest.coverage.any { it.path == '/KafkaTopic/metadata' && it.explicitOverlaySource == BUILTIN }
         source(first, 'DeploymentSpecTemplateSpecContainersItemPortsItem').contains('Integer containerPortSlot')
         source(first, 'KafkaTopicSpec').contains('BigInteger partitionsSlot')
         source(first, 'Deployment').contains('apiVersion="apps/v1"')
         source(first, 'KafkaTopic').contains('kind="KafkaTopic"')
-        !source(first, 'DeploymentSpec').contains('revisionHistoryLimitSlot')
+        source(first, 'DeploymentSpec').contains('Integer revisionHistoryLimitSlot')
+        !source(first, 'DeploymentSpec').contains('progressDeadlineSecondsSlot')
         Files.readAllBytes(first.resolve('resources/META-INF/schelm/targets/' + BUILTIN)) == Files.readAllBytes(definitions.resolve(BUILTIN))
     }
 

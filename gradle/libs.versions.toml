@@ -1,7 +1,7 @@
 [versions]
 engine = "0.1.0-SNAPSHOT"
 groovy = "5.1.3"
-klumast = "4.3.0-m.2"
+klumast = "4.3.0-m.3"
 spock = "2.4-groovy-5.0"
 
 [libraries]
