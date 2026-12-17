@@ -12,14 +12,31 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 application { mainClass = 'io.schelm.targetgen.TargetGenerator' }
-test { systemProperty 'targets.root', rootProject.projectDir }
+def bootstrapDefinitions = tasks.register('bootstrapDefinitions', Sync) {
+    def modules = ['kubernetes', 'strimzi'].collect { rootProject.file("libraries/${it}/definitions") }
+    from(modules) { exclude 'sources.json' }
+    inputs.files modules.collect { new File(it, 'sources.json') }
+    into layout.buildDirectory.dir('definitions')
+    doLast {
+        def json = new groovy.json.JsonSlurper()
+        def pins = modules.collectMany { json.parse(new File(it, 'sources.json')) }
+        new File(destinationDir, 'sources.json').text = groovy.json.JsonOutput.toJson(pins)
+    }
+}
+test {
+    dependsOn bootstrapDefinitions
+    systemProperty 'targets.root', rootProject.projectDir
+    systemProperty 'targets.definitions', bootstrapDefinitions.get().destinationDir
+}
+
 
 base { archivesName = 'target-generator' }
 
 // Opt-in bootstrap output is disposable and separate from maintained sources.
 tasks.register('bootstrapTargets', JavaExec) {
-    dependsOn 'classes'
+    dependsOn 'classes', bootstrapDefinitions
     classpath = sourceSets.main.runtimeClasspath
     mainClass = application.mainClass
-    args rootProject.file('definitions'), file('selection.json'), rootProject.layout.buildDirectory.dir('bootstrap-targets').get().asFile, files(file('src/main/java'), rootProject.file('tooling/library-metadata/src/main/java')).asPath
+    args bootstrapDefinitions.get().destinationDir, file(providers.gradleProperty('bootstrapSelection').getOrElse('selection.json')),
+        rootProject.layout.buildDirectory.dir('bootstrap-targets').get().asFile, files(file('src/main/java'), rootProject.file('tooling/library-metadata/src/main/java')).asPath
 }

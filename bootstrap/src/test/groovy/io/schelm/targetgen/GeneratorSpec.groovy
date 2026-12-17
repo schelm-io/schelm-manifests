@@ -30,7 +30,7 @@ class GeneratorSpec extends Specification {
         root = Path.of(System.getProperty('targets.root'))
         definitions = Files.createDirectories(working.resolve('definitions'))
         for (String filename : [BUILTIN, CRD, 'kafkauser-strimzi-1.3.0.yml', 'sources.json']) {
-            Files.copy(root.resolve('definitions').resolve(filename), definitions.resolve(filename))
+            Files.copy(Path.of(System.getProperty('targets.definitions')).resolve(filename), definitions.resolve(filename))
         }
         selectionFile = working.resolve('selection.json')
         selection = JSON.readValue(root.resolve('bootstrap/selection.json').toFile(), Map)

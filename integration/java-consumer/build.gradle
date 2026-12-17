@@ -2,11 +2,14 @@
 apply plugin: 'com.blackbuild.convention.groovy'
 apply plugin: 'groovy'
 groovyDependencies { groovyVersion = libs.versions.groovy.get() }
+def targetJars = ['kubernetes', 'strimzi'].collectEntries { module ->
+    [(module): rootProject.project(":schelm-manifests-${module}").tasks.named('jar')]
+}
 dependencies {
     implementation libs.engine.target.yaml
     implementation libs.engine.runtime
     // A real JAR boundary: javac never consumes Groovy joint-compilation stubs.
-    implementation files(rootProject.project(':schelm-manifests-kubernetes-strimzi').tasks.named('jar'))
+    implementation files(targetJars.values())
     implementation libs.engine.target.support
     compileOnly libs.klum.compiler
     spock libs.spock.core
@@ -17,7 +20,7 @@ dependencies {
 test {
     systemProperty 'targets.root', rootProject.projectDir
     systemProperty 'targets.kubeconform', providers.gradleProperty('schelmKubeconform').getOrElse('kubeconform')
-    doFirst { systemProperty 'targets.jar', project(':schelm-manifests-kubernetes-strimzi').tasks.named('jar').get().archiveFile.get().asFile }
+    targetJars.each { module, jar -> systemProperty "targets.${module}.jar", jar.get().archiveFile.get().asFile }
 
     inputs.dir rootProject.file('integration/examples')
     outputs.dir layout.buildDirectory.dir('rendered')

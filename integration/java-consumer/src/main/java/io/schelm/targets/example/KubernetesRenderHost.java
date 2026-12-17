@@ -19,6 +19,11 @@ import io.schelm.targets.pinned.KafkaTopic;
 import io.schelm.targets.pinned.ConfigMap;
 import io.schelm.targets.pinned.Service;
 import io.schelm.targets.pinned.KafkaUser;
+import io.schelm.targets.pinned.Ingress;
+import io.schelm.targets.pinned.ServiceAccount;
+import io.schelm.targets.pinned.Role;
+import io.schelm.targets.pinned.RoleBinding;
+import io.schelm.targets.pinned.ServiceAccount_DSL;
 import io.schelm.targets.yaml.TargetYamlBackend;
 import groovy.lang.Closure;
 import java.nio.file.Path;
@@ -34,7 +39,8 @@ public final class KubernetesRenderHost {
     }
 
     public static ContributionLedger render(Path checkout, Map<String, Object> model, ClassLoader libraryContext) {
-        for (Class<?> type : List.of(Deployment.class, KafkaTopic.class, ConfigMap.class, Service.class, KafkaUser.class, io.schelm.renderscript.RenderScript.class)) {
+        for (Class<?> type : List.of(Deployment.class, KafkaTopic.class, ConfigMap.class, Service.class, KafkaUser.class,
+                Ingress.class, ServiceAccount.class, Role.class, RoleBinding.class, io.schelm.renderscript.RenderScript.class)) {
             try {
                 if (Class.forName(type.getName(), false, libraryContext) != type)
                     throw new IllegalArgumentException("Library context has different class identity: " + type.getName());
@@ -50,7 +56,11 @@ public final class KubernetesRenderHost {
                 body -> KafkaTopic.Create.With(body), backend::render),
             new TargetCatalog.Registration<>(ConfigMap.class, body -> ConfigMap.Create.With(body), backend::render),
             new TargetCatalog.Registration<>(Service.class, body -> Service.Create.With(body), backend::render),
-            new TargetCatalog.Registration<>(KafkaUser.class, body -> KafkaUser.Create.With(body), backend::render)));
+            new TargetCatalog.Registration<>(KafkaUser.class, body -> KafkaUser.Create.With(body), backend::render),
+            new TargetCatalog.Registration<>(Ingress.class, body -> Ingress.Create.With(body), backend::render),
+            new TargetCatalog.Registration<>(ServiceAccount.class, body -> ServiceAccount.Create.With(body), backend::render),
+            new TargetCatalog.Registration<>(Role.class, body -> Role.Create.With(body), backend::render),
+            new TargetCatalog.Registration<>(RoleBinding.class, body -> RoleBinding.Create.With(body), backend::render)));
         // Registration and script compilation share the caller's compiled library context.
         var frontend = new GroovyScriptRenderer(libraryContext, targets, List.of());
         var catalog = new RendererCatalog(List.of(new RendererCatalog.Registration(
@@ -77,6 +87,19 @@ public final class KubernetesRenderHost {
                 var builder = (DeploymentSpec_DSL.Builder<DeploymentSpec>) getDelegate();
                 builder.replicas(0);
                 builder.paused(false);
+                return null;
+            }
+        });
+    }
+
+    public static ServiceAccount serviceAccountProbe() {
+        return ServiceAccount.Create.With(new Closure<Void>(null) {
+            public Void doCall() {
+                @SuppressWarnings("unchecked")
+                var builder = (ServiceAccount_DSL.Builder<ServiceAccount>) getDelegate();
+                builder.apiVersion("v1");
+                builder.kind("ServiceAccount");
+                builder.automountServiceAccountToken(false);
                 return null;
             }
         });
