@@ -1,12 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets
 
-import io.schelm.manifests.strimzi.KafkaTopic
-import io.schelm.manifests.strimzi.KafkaTopicSpec
+import io.schelm.manifests.strimzi.topic.KafkaTopic
+import io.schelm.manifests.strimzi.topic.KafkaTopicSpec
 import spock.lang.Specification
 import spock.lang.Unroll
 
 class StrimziPresenceSpec extends Specification {
+
+    def 'KafkaTopic replaces an owned ObjectMeta snapshot before re-authoring'() {
+        given:
+        def donor = KafkaTopic.Create.With { metadata { emptyAnnotations() } }
+        def absent = KafkaTopic.Create.With {}
+
+        when:
+        def replaced = KafkaTopic.Create.With {
+            metadata { label 'stale', 'value' }
+            copyFrom donor
+            metadata { label 'fresh', 'value' }
+        }
+        def reauthored = KafkaTopic.Create.With {
+            metadata { label 'stale', 'value' }
+            copyFrom absent
+            metadata { name 'fresh' }
+        }
+        def omitted = KafkaTopic.Create.With {
+            metadata { label 'stale', 'value' }
+            copyFrom absent
+        }
+
+        then:
+        TargetWire.document(replaced.metadata) == [labels: [fresh: 'value'], annotations: [:]]
+        TargetWire.document(reauthored.metadata) == [name: 'fresh']
+        TargetWire.presence(omitted, 'metadata') == PresenceState.ABSENT
+        omitted.metadata == null
+        TargetWire.document(donor.metadata) == [annotations: [:]]
+        TargetWire.presence(absent, 'metadata') == PresenceState.ABSENT
+    }
+
     def 'map replacement entry upsert and explicit empty states are independent'() {
         given:
         def target = KafkaTopicSpec.Create.With {

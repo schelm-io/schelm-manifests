@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import io.schelm.manifests.kubernetes.*
+import io.schelm.manifests.kubernetes.networking.Ingress
+import io.schelm.manifests.kubernetes.networking.Service
+import io.schelm.manifests.kubernetes.rbac.Role
+import io.schelm.manifests.kubernetes.rbac.RoleBinding
+import io.schelm.manifests.kubernetes.rbac.ServiceAccount
+import io.schelm.manifests.kubernetes.workload.Deployment
 
 String appName = 'inventory'
 String namespaceName = 'warehouse'

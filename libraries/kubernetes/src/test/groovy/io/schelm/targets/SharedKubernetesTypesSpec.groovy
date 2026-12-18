@@ -1,7 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets
 
-import io.schelm.manifests.kubernetes.*
+import io.schelm.manifests.kubernetes.workload.Container
+import io.schelm.manifests.kubernetes.workload.Deployment
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec
+import io.schelm.manifests.kubernetes.workload.ExecAction
+import io.schelm.manifests.kubernetes.workload.HTTPGetAction
+import io.schelm.manifests.kubernetes.workload.HTTPHeader
+import io.schelm.manifests.kubernetes.workload.KeyToPath
+import io.schelm.manifests.kubernetes.workload.LabelSelector
+import io.schelm.manifests.kubernetes.workload.LabelSelectorRequirement
+import io.schelm.manifests.kubernetes.workload.NodeSelectorRequirement
+import io.schelm.manifests.kubernetes.workload.NodeSelectorTerm
+import io.schelm.manifests.kubernetes.workload.PodAffinityTerm
+import io.schelm.manifests.kubernetes.workload.Probe
+import io.schelm.manifests.kubernetes.workload.TCPSocketAction
+import io.schelm.manifests.kubernetes.workload.WeightedPodAffinityTerm
 import spock.lang.Specification
 import com.fasterxml.jackson.databind.ObjectMapper
 

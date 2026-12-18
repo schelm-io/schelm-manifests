@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets.tooling;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import io.schelm.targets.TargetResource;
@@ -18,8 +19,19 @@ public final class LibraryMetadata {
         Path definitions = Path.of(args[3]), output = Path.of(args[4]);
         ObjectMapper json = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
         var contract = json.readTree(contractFile.toFile());
+        // Match the declared source identities to the pin files that own the original bytes.
+        Set<JsonNode> pins = new LinkedHashSet<>();
+        for (int i = 5; i < args.length; i++) {
+            json.readTree(Path.of(args[i]).toFile()).forEach(pins::add);
+        }
+        var declaredSources = contract.required("sources");
+        Set<JsonNode> declaredPins = new LinkedHashSet<>();
+        declaredSources.forEach(declaredPins::add);
+        if (!declaredPins.equals(pins) || declaredSources.size() != pins.size())
+            throw new IllegalArgumentException("Declared source identities differ from original pins: " + contractFile);
+
         // Verify the originals used by the maintained contract, independently of optional bootstrap tooling.
-        for (var pin : contract.path("sources"))
+        for (var pin : declaredSources)
             if (!sha(Files.readAllBytes(definitions.resolve(pin.path("file").asText()))).equals(pin.path("sha256").asText()))
                 throw new IllegalArgumentException("Definition digest mismatch: " + pin.path("file").asText());
         // Scope is authoritative on each compiled target, qualified against its pinned original definition.
@@ -28,10 +40,10 @@ public final class LibraryMetadata {
         for (var selected : contract.path("selection").path("resources")) {
             String source = selected.path("source").asText();
             boolean pinned = false;
-            for (var pin : contract.path("sources")) if (source.equals(pin.path("file").asText())) pinned = true;
+            for (var pin : declaredSources) if (source.equals(pin.path("file").asText())) pinned = true;
             if (!pinned) throw new IllegalArgumentException("Scope source is not pinned: " + source);
             var original = (source.endsWith(".json") ? json : yaml).readTree(definitions.resolve(source).toFile());
-            String name = contract.path("selection").path("package").asText() + "." + selected.path("name").asText();
+            String name = selected.required("className").asText();
             if (!qualifiedResources.add(name)) throw new IllegalArgumentException("Duplicate target contract resource: " + name);
             var target = Class.forName(name, false, LibraryMetadata.class.getClassLoader()).getAnnotation(TargetResource.class);
             if (target == null || !target.apiVersion().equals(selected.path("apiVersion").asText())
@@ -41,10 +53,12 @@ public final class LibraryMetadata {
                 throw new IllegalArgumentException("Compiled TargetResource metadata differs from original definition: " + name);
         }
         List<String> signatures = new ArrayList<>();
+        Set<String> compiledTypes = new HashSet<>();
         Set<String> compiledResources = new LinkedHashSet<>();
         try (var paths = Files.walk(classes)) {
             for (Path path : paths.filter(p -> p.toString().endsWith(".class")).sorted().toList()) {
                 String name = classes.relativize(path).toString().replace(java.io.File.separatorChar, '.').replaceAll("\\.class$", "");
+                compiledTypes.add(name);
                 Class<?> type = Class.forName(name, false, LibraryMetadata.class.getClassLoader());
                 if (type.getAnnotation(TargetResource.class) != null) compiledResources.add(name);
                 if (!Modifier.isPublic(type.getModifiers())) continue;
@@ -59,6 +73,17 @@ public final class LibraryMetadata {
         if (!compiledResources.equals(qualifiedResources))
             throw new IllegalArgumentException("Compiled TargetResource roots differ from qualified original selection: compiled="
                     + compiledResources + ", qualified=" + qualifiedResources);
+        for (var owned : contract.required("maintainedSemanticTypes")) {
+            String name = owned.required("className").asText();
+            if (!compiledTypes.contains(name))
+                throw new IllegalArgumentException("Declared library type is not compiled in this module: " + name);
+        }
+        for (var reference : contract.required("referencedTypes")) {
+            String name = reference.required("className").asText();
+            if (compiledTypes.contains(name))
+                throw new IllegalArgumentException("Referenced type is defined locally: " + name);
+            Class.forName(name, false, LibraryMetadata.class.getClassLoader());
+        }
         Collections.sort(signatures);
         String hash = sha(String.join("\n", signatures).getBytes(StandardCharsets.UTF_8));
         Map<String,Object> manifest = new LinkedHashMap<>();
@@ -72,8 +97,10 @@ public final class LibraryMetadata {
         library.put("maintainedSourceSha256", sourceDigest(sources));
         library.put("contractSha256", sha(Files.readAllBytes(contractFile)));
         library.put("compiledPublicAbiSha256", hash);
-        library.put("sources", contract.path("sources"));
-        library.put("bootstrap", contract.path("bootstrap"));
+        library.put("sources", declaredSources);
+        library.put("packages", contract.required("packages"));
+        library.put("referencedTypes", contract.required("referencedTypes"));
+        if (contract.has("bootstrap")) library.put("bootstrap", contract.get("bootstrap"));
         json.writeValue(output.resolve("manifest.json").toFile(), library);
     }
     private static String sha(byte[] value) throws Exception {

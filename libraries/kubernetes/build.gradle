@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 apply from: rootProject.file('gradle/target-library.gradle')
 
+dependencies { api project(':schelm-manifests-base') }
+
 tasks.named('compileGroovy') {
     // Capture source Javadoc for KlumAST's generated public Builder methods.
     groovyOptions.optimizationOptions.put('groovydoc', true)

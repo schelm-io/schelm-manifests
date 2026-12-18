@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import io.schelm.manifests.kubernetes.*
-import io.schelm.manifests.strimzi.*
+import io.schelm.manifests.kubernetes.configuration.ConfigMap
+import io.schelm.manifests.kubernetes.networking.Service
+import io.schelm.manifests.kubernetes.workload.Deployment
+import io.schelm.manifests.kubernetes.workload.Probe
+import io.schelm.manifests.strimzi.topic.KafkaTopic
+import io.schelm.manifests.strimzi.user.KafkaUser
+import io.schelm.manifests.strimzi.user.KafkaUserAclOperation
 
 // Technical target-layer fixture. Application/Supplier domain design remains upstream of this projection.
 String workloadName = model.name

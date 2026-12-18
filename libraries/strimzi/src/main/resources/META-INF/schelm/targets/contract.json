@@ -18,7 +18,6 @@
     }
   ],
   "selection": {
-    "package": "io.schelm.manifests.strimzi",
     "resources": [
       {
         "name": "KafkaTopic",
@@ -42,7 +41,9 @@
             "replicas": true,
             "config": true
           }
-        }
+        },
+        "className": "io.schelm.manifests.strimzi.topic.KafkaTopic",
+        "metadataClassName": "io.schelm.manifests.base.metadata.ObjectMeta"
       },
       {
         "name": "KafkaUser",
@@ -85,7 +86,9 @@
         "pointer": "/spec/versions/0/schema/openAPIV3Schema",
         "apiVersion": "kafka.strimzi.io/v1",
         "kind": "KafkaUser",
-        "metadataOverlay": "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+        "metadataOverlay": "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta",
+        "className": "io.schelm.manifests.strimzi.user.KafkaUser",
+        "metadataClassName": "io.schelm.manifests.base.metadata.ObjectMeta"
       }
     ]
   },
@@ -1190,16 +1193,15 @@
     "rules": "Retained verbatim in coverage and exact original snapshots with original source/schemaPointer",
     "enforcement": "Neither JVM nor offline JSON Schema evaluates CEL; Kubernetes admission is required."
   },
-  "maintainedSemanticTypes": [
+  "maintainedSemanticTypes": [],
+  "packages": [
+    "io.schelm.manifests.strimzi.topic",
+    "io.schelm.manifests.strimzi.user"
+  ],
+  "referencedTypes": [
     {
-      "type": "KafkaTopicMetadata",
-      "source": "kubernetes-v1.35.0-swagger.json",
-      "schemaPointers": [
-        "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
-      ]
-    },
-    {
-      "type": "KafkaUserMetadata",
+      "className": "io.schelm.manifests.base.metadata.ObjectMeta",
+      "artifact": "io.schelm:schelm-manifests-base",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"

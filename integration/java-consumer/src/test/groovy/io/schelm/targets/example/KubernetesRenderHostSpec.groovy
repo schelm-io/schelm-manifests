@@ -2,16 +2,17 @@
 package io.schelm.targets.example
 
 import groovy.transform.CompileStatic
+import io.schelm.manifests.base.metadata.ObjectMeta
 import io.schelm.renderexec.RenderExecutionException
 import io.schelm.renderplan.RenderPlanException
-import io.schelm.manifests.kubernetes.IngressBackend
-import io.schelm.manifests.kubernetes.Ingress
+import io.schelm.manifests.kubernetes.networking.IngressBackend
+import io.schelm.manifests.kubernetes.networking.Ingress
 import io.schelm.targets.TargetWire
 import io.schelm.targets.PresenceState
-import io.schelm.manifests.kubernetes.Deployment
-import io.schelm.manifests.kubernetes.DeploymentSpec
-import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
-import io.schelm.manifests.strimzi.KafkaTopic
+import io.schelm.manifests.kubernetes.workload.Deployment
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec_DSL
+import io.schelm.manifests.strimzi.topic.KafkaTopic
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
 import org.codehaus.groovy.control.MultipleCompilationErrorsException
 import spock.lang.Issue
@@ -29,6 +30,7 @@ class KubernetesRenderHostSpec extends Specification {
     @TempDir Path checkout
     static final Path ROOT = Path.of(System.getProperty('targets.root'))
     static final Path TARGET_JAR = Path.of(System.getProperty('targets.kubernetes.jar'))
+    static final Path BASE_JAR = Path.of(System.getProperty('targets.base.jar'))
     static final Path STRIMZI_JAR = Path.of(System.getProperty('targets.strimzi.jar'))
     static final YAMLMapper YAML = new YAMLMapper()
 
@@ -168,25 +170,32 @@ class KubernetesRenderHostSpec extends Specification {
         abi.sha256 == computedAbi
         abi.signatures == abi.signatures.sort(false)
         signatures.every { expected -> abi.signatures.any { it.contains(expected) } }
-        contract.selection.package == "io.schelm.manifests.${module}".toString()
         jar.entries().findAll { it.name.endsWith('.class') }.collect {
             it.name.substring(0, it.name.lastIndexOf('/')).replace('/', '.')
-        }.toSet() == [contract.selection.package].toSet()
+        }.toSet() == contract.packages.toSet()
         contract.selection.resources*.name.toSet() == roots.toSet()
-        !contract.maintainedSemanticTypes.empty
-        contract.maintainedSemanticTypes.each { semanticType ->
-            String type = "${contract.selection.package}.${semanticType.type}".replace('.', '/')
-            assert jar.getJarEntry("${type}.class") != null : "${semanticType.type} must be defined in ${artifact.fileName}"
+        contract.selection.resources.every { resource -> jar.getJarEntry(resource.className.replace('.', '/') + '.class') != null }
+        contract.maintainedSemanticTypes.every { semanticType ->
+            jar.getJarEntry(semanticType.className.replace('.', '/') + '.class') != null
         }
+        contract.referencedTypes*.className == (module == 'base' ? [] : [ObjectMeta.name])
+        contract.referencedTypes.every { type -> jar.getJarEntry(type.className.replace('.', '/') + '.class') == null }
         !contract.coverage.empty
         manifest.bootstrap == contract.bootstrap
-        contract.bootstrap.revision ==~ /[0-9a-f]{40}/
-        contract.bootstrap.revision.startsWith('865b178')
-        contract.bootstrap.generator == 'schelm-selected-targets-java-v1'
-        ['generatorSourceSha256', 'selectionSha256', 'generatedContractSha256'].every { field ->
-            contract.bootstrap[field] ==~ /[0-9a-f]{64}/
+        if (module == 'base') {
+            assert !manifest.containsKey('bootstrap')
+            assert !contract.containsKey('bootstrap')
+        } else {
+            assert contract.bootstrap.revision ==~ /[0-9a-f]{40}/
+            assert contract.bootstrap.revision.startsWith('865b178')
+            assert contract.bootstrap.generator == 'schelm-selected-targets-java-v1'
+            ['generatorSourceSha256', 'selectionSha256', 'generatedContractSha256'].each { field ->
+                assert contract.bootstrap[field] ==~ /[0-9a-f]{64}/
+            }
         }
         manifest.sources == contract.sources
+        manifest.packages == contract.packages
+        manifest.referencedTypes == contract.referencedTypes
         contract.sources*.file.toSet() == originals.toSet()
         contract.sources.every { pin -> sha256(embedded(pin.file)) == pin.sha256 }
 
@@ -195,8 +204,92 @@ class KubernetesRenderHostSpec extends Specification {
 
         where:
         module       | artifact    | roots                                                                  | originals                                                                                         | signatures
+        'base'       | BASE_JAR    | []                                                                     | ['kubernetes-v1.35.0-swagger.json'] | ['ObjectMeta_DSL$Builder.name(java.lang.String)', 'ObjectMeta_DSL$Builder.emptyAnnotations()']
         'kubernetes' | TARGET_JAR  | ['Deployment', 'ConfigMap', 'Service', 'Ingress', 'ServiceAccount', 'Role', 'RoleBinding'] | ['kubernetes-v1.35.0-swagger.json'] | ['DeploymentSpec_DSL$Builder.replicas(java.lang.Integer)', 'DeploymentSpec_DSL$Builder.replicas(java.lang.Number)', 'DeploymentSpec_DSL$Builder.matchPodLabels(java.util.Map<java.lang.String, java.lang.String>)', 'Deployment.Create', 'Ingress.Create']
         'strimzi'    | STRIMZI_JAR | ['KafkaTopic', 'KafkaUser']                                             | ['kubernetes-v1.35.0-swagger.json', 'kafkatopic-strimzi-1.3.0.yml', 'kafkauser-strimzi-1.3.0.yml']   | ['KafkaTopic.Create', 'KafkaUser.Create']
+    }
+
+    def 'finished binary and sources JARs retain canonical metadata provenance and disjoint ownership'() {
+        given:
+        String swaggerName = 'kubernetes-v1.35.0-swagger.json'
+        Path definitions = ROOT.resolve('libraries/kubernetes/definitions')
+        byte[] swaggerBytes = Files.readAllBytes(definitions.resolve(swaggerName))
+        byte[] licenseBytes = Files.readAllBytes(definitions.resolve('licenses/kubernetes-1.35.0.txt'))
+        String origin = '/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta'
+        String metadataClass = ObjectMeta.name.replace('.', '/') + '.class'
+        def mapper = new com.fasterxml.jackson.databind.ObjectMapper()
+        def swagger = mapper.readTree(swaggerBytes)
+        Set<String> allPackages = []
+        int definitionsOfMetadata = 0
+
+        expect:
+        [BASE_JAR, TARGET_JAR, STRIMZI_JAR].each { artifact ->
+            new java.util.jar.JarFile(artifact.toFile()).withCloseable { jar ->
+                Set<String> packages = jar.entries().findAll { it.name.endsWith('.class') }.collect {
+                    it.name.substring(0, it.name.lastIndexOf('/'))
+                }.toSet()
+                assert allPackages.intersect(packages).empty
+                allPackages.addAll(packages)
+                if (jar.getJarEntry(metadataClass)) definitionsOfMetadata++
+                assert !jar.entries().any { it.name.contains('MetadataExample') }
+                assert Arrays.equals(jarBytes(jar, "META-INF/schelm/targets/$swaggerName"), swaggerBytes)
+                assert Arrays.equals(jarBytes(jar, 'META-INF/licenses/kubernetes-1.35.0.txt'), licenseBytes)
+
+                Map contract = mapper.readValue(jarBytes(jar, 'META-INF/schelm/targets/contract.json'), Map)
+                def metadata = artifact == BASE_JAR ? contract.maintainedSemanticTypes : contract.referencedTypes
+                assert metadata*.className == [ObjectMeta.name]
+                assert metadata*.schemaPointers == [[origin]]
+                List fields = contract.coverage.findAll { it.schemaPointer.startsWith("$origin/properties/") }
+                assert fields*.schemaPointer.toSet().containsAll(
+                    ['name', 'namespace', 'labels', 'annotations'].collect { "$origin/properties/$it".toString() })
+                assert fields.every { it.source == swaggerName && !swagger.at(it.schemaPointer).missingNode }
+            }
+        }
+        definitionsOfMetadata == 1
+
+        and:
+        Path baseSources = Path.of(System.getProperty('targets.base.sourcesJar'))
+        new java.util.jar.JarFile(baseSources.toFile()).withCloseable { jar ->
+            assert jar.getJarEntry(ObjectMeta.name.replace('.', '/') + '.groovy')
+            assert !jar.entries().any { it.name.contains('MetadataExample') || it.name.contains('ObjectMetaSpec') }
+            assert Arrays.equals(jarBytes(jar, "META-INF/schelm/targets/$swaggerName"), swaggerBytes)
+            assert Arrays.equals(jarBytes(jar, 'META-INF/licenses/kubernetes-1.35.0.txt'), licenseBytes)
+            true
+        }
+    }
+
+    private static byte[] jarBytes(java.util.jar.JarFile jar, String name) {
+        jar.getInputStream(jar.getJarEntry(name)).withCloseable { it.readAllBytes() }
+    }
+
+    def 'finished target JARs use the same ObjectMeta class and ordinary metadata authoring'() {
+        given:
+        List targets = sharedMetadataTargets()
+
+        expect:
+        targets.every { it.metadata.class.is(ObjectMeta) }
+        targets.every { TargetWire.document(it).metadata == [name: 'inventory', labels: [app: 'inventory'], annotations: [:]] }
+        Path.of(ObjectMeta.protectionDomain.codeSource.location.toURI()) == BASE_JAR
+        Deployment.getMethod('getMetadata').returnType.is(ObjectMeta)
+        KafkaTopic.getMethod('getMetadata').returnType.is(ObjectMeta)
+    }
+
+    @CompileStatic
+    private static List sharedMetadataTargets() {
+        [Deployment.Create.With {
+            apiVersion 'apps/v1'
+            kind 'Deployment'
+            metadata { name 'inventory'; label 'app', 'inventory'; emptyAnnotations() }
+            spec {
+                matchPodLabels([app: 'inventory'])
+                template { spec { containers { container { name 'app'; image 'example/inventory:1' } } } }
+            }
+        }, KafkaTopic.Create.With {
+            apiVersion 'kafka.strimzi.io/v1'
+            kind 'KafkaTopic'
+            metadata { name 'inventory'; label 'app', 'inventory'; emptyAnnotations() }
+            spec { partitions 1 }
+        }]
     }
 
     def 'statically compiled Ingress operations share the backend type and preserve both port representations'() {
@@ -384,7 +477,7 @@ class KubernetesRenderHostSpec extends Specification {
     def 'the #boundary boundary rejects #label and returns no ledger'() {
         given:
         Files.writeString(checkout.resolve('10-invalid.render.groovy'), '''
-            import io.schelm.manifests.kubernetes.Deployment
+            import io.schelm.manifests.kubernetes.workload.Deployment
         ''' + authored)
         def released = null
 
@@ -412,7 +505,7 @@ class KubernetesRenderHostSpec extends Specification {
         given:
         Files.writeString(checkout.resolve('10-invalid.render.groovy'), '''
             import groovy.transform.CompileStatic
-            import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
+            import io.schelm.manifests.kubernetes.workload.DeploymentSpec_DSL
             @CompileStatic
             class InvalidProjection {
                 static void project(DeploymentSpec_DSL.Builder target) {

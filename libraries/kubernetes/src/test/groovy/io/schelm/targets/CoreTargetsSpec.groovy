@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets
 
-import io.schelm.manifests.kubernetes.*
+import io.schelm.manifests.kubernetes.networking.IngressBackend
+import io.schelm.manifests.kubernetes.rbac.PolicyRule
+import io.schelm.manifests.kubernetes.rbac.Role
+import io.schelm.manifests.kubernetes.rbac.RoleBinding
+import io.schelm.manifests.kubernetes.rbac.ServiceAccount
 import org.codehaus.groovy.control.MultipleCompilationErrorsException
 import spock.lang.Specification
 
@@ -61,7 +65,11 @@ class CoreTargetsSpec extends Specification {
         when:
         loader.parseClass("""
             import groovy.transform.CompileStatic
-            import io.schelm.manifests.kubernetes.*
+            import io.schelm.manifests.kubernetes.networking.IngressBackend
+            import io.schelm.manifests.kubernetes.rbac.PolicyRule
+            import io.schelm.manifests.kubernetes.rbac.Role
+            import io.schelm.manifests.kubernetes.rbac.RoleBinding
+            import io.schelm.manifests.kubernetes.rbac.ServiceAccount
             @CompileStatic
             class InvalidCoreTarget {
                 static Object build() { $authoring }

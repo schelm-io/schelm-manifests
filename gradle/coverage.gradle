@@ -6,7 +6,7 @@ apply plugin: 'jacoco'
 repositories { mavenCentral() }
 jacoco.toolVersion = '0.8.16'
 
-def libraries = [evaluationDependsOn(':schelm-manifests-kubernetes'), evaluationDependsOn(':schelm-manifests-strimzi')]
+def libraries = [evaluationDependsOn(':schelm-manifests-base'), evaluationDependsOn(':schelm-manifests-kubernetes'), evaluationDependsOn(':schelm-manifests-strimzi')]
 def consumer = evaluationDependsOn(':java-consumer')
 def production = libraries.collect { it.sourceSets.main } + libraries.first().sourceSets.metadata
 def reportFile = layout.buildDirectory.file('reports/jacoco/manifestsCoverage/manifestsCoverage.xml')
