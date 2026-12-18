@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets.example
 
+import groovy.transform.CompileStatic
 import io.schelm.renderexec.RenderExecutionException
 import io.schelm.renderplan.RenderPlanException
+import io.schelm.manifests.kubernetes.IngressBackend
+import io.schelm.manifests.kubernetes.Ingress
 import io.schelm.targets.TargetWire
 import io.schelm.targets.PresenceState
-import io.schelm.targets.pinned.Deployment
-import io.schelm.targets.pinned.KafkaTopic
+import io.schelm.manifests.kubernetes.Deployment
+import io.schelm.manifests.strimzi.KafkaTopic
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
 import org.codehaus.groovy.control.MultipleCompilationErrorsException
 import spock.lang.Specification
@@ -20,7 +23,8 @@ import java.security.MessageDigest
 class KubernetesRenderHostSpec extends Specification {
     @TempDir Path checkout
     static final Path ROOT = Path.of(System.getProperty('targets.root'))
-    static final Path TARGET_JAR = Path.of(System.getProperty('targets.jar'))
+    static final Path TARGET_JAR = Path.of(System.getProperty('targets.kubernetes.jar'))
+    static final Path STRIMZI_JAR = Path.of(System.getProperty('targets.strimzi.jar'))
     static final YAMLMapper YAML = new YAMLMapper()
 
     @Unroll
@@ -102,7 +106,7 @@ class KubernetesRenderHostSpec extends Specification {
         YAML.readValue(edited.contributions()[0].output().content(), Map).metadata.name == 'orders-edited'
         Arrays.equals(jarBefore, digest(TARGET_JAR))
         Path.of(Deployment.protectionDomain.codeSource.location.toURI()).toRealPath() == TARGET_JAR.toRealPath()
-        Path.of(KafkaTopic.protectionDomain.codeSource.location.toURI()).toRealPath() == TARGET_JAR.toRealPath()
+        Path.of(KafkaTopic.protectionDomain.codeSource.location.toURI()).toRealPath() == STRIMZI_JAR.toRealPath()
         Deployment.classLoader.is(KubernetesRenderHost.classLoader)
     }
 
@@ -122,9 +126,10 @@ class KubernetesRenderHostSpec extends Specification {
         context.close()
     }
 
-    def 'maintained target JAR retains source provenance contract and actual compiled public ABI'() {
+    @Unroll
+    def '#module target JAR retains source provenance contract and actual compiled public ABI'() {
         given:
-        def jar = new java.util.jar.JarFile(TARGET_JAR.toFile())
+        def jar = new java.util.jar.JarFile(artifact.toFile())
         def embedded = { String file ->
             def entry = jar.getJarEntry('META-INF/schelm/targets/' + file)
             assert entry != null
@@ -142,7 +147,7 @@ class KubernetesRenderHostSpec extends Specification {
         when:
         String signatureText = abi.signatures.join('\n')
         String computedAbi = sha256(signatureText.getBytes(java.nio.charset.StandardCharsets.UTF_8))
-        Path sourceRoot = ROOT.resolve('libraries/kubernetes-strimzi/src/main/groovy')
+        Path sourceRoot = ROOT.resolve("libraries/${module}/src/main/groovy")
         List<String> sourceEntries = Files.walk(sourceRoot).withCloseable { paths ->
             paths.filter { it.toString().endsWith('.groovy') }.sorted().map { file ->
                 sourceRoot.relativize(file).toString().replace(File.separatorChar, '/' as char) + ':' + sha256(Files.readAllBytes(file)) + '\n'
@@ -157,10 +162,17 @@ class KubernetesRenderHostSpec extends Specification {
         manifest.compiledPublicAbiSha256 == computedAbi
         abi.sha256 == computedAbi
         abi.signatures == abi.signatures.sort(false)
-        abi.signatures.any { it.contains('DeploymentSpec_DSL$Builder.replicas(java.lang.Integer)') }
-        abi.signatures.any { it.contains('DeploymentSpec_DSL$Builder.replicas(java.lang.Number)') }
-        abi.signatures.any { it.contains('Deployment.Create') }
-        contract.selection.resources*.name.toSet() == ['Deployment', 'KafkaTopic', 'ConfigMap', 'Service', 'KafkaUser'].toSet()
+        signatures.every { expected -> abi.signatures.any { it.contains(expected) } }
+        contract.selection.package == "io.schelm.manifests.${module}".toString()
+        jar.entries().findAll { it.name.endsWith('.class') }.collect {
+            it.name.substring(0, it.name.lastIndexOf('/')).replace('/', '.')
+        }.toSet() == [contract.selection.package].toSet()
+        contract.selection.resources*.name.toSet() == roots.toSet()
+        !contract.maintainedSemanticTypes.empty
+        contract.maintainedSemanticTypes.each { semanticType ->
+            String type = "${contract.selection.package}.${semanticType.type}".replace('.', '/')
+            assert jar.getJarEntry("${type}.class") != null : "${semanticType.type} must be defined in ${artifact.fileName}"
+        }
         !contract.coverage.empty
         manifest.bootstrap == contract.bootstrap
         contract.bootstrap.revision ==~ /[0-9a-f]{40}/
@@ -170,11 +182,72 @@ class KubernetesRenderHostSpec extends Specification {
             contract.bootstrap[field] ==~ /[0-9a-f]{64}/
         }
         manifest.sources == contract.sources
-        contract.sources*.file.toSet() == ['kubernetes-v1.35.0-swagger.json', 'kafkatopic-strimzi-1.3.0.yml', 'kafkauser-strimzi-1.3.0.yml'].toSet()
+        contract.sources*.file.toSet() == originals.toSet()
         contract.sources.every { pin -> sha256(embedded(pin.file)) == pin.sha256 }
 
         cleanup:
         jar.close()
+
+        where:
+        module       | artifact    | roots                                                                  | originals                                                                                         | signatures
+        'kubernetes' | TARGET_JAR  | ['Deployment', 'ConfigMap', 'Service', 'Ingress', 'ServiceAccount', 'Role', 'RoleBinding'] | ['kubernetes-v1.35.0-swagger.json'] | ['DeploymentSpec_DSL$Builder.replicas(java.lang.Integer)', 'DeploymentSpec_DSL$Builder.replicas(java.lang.Number)', 'Deployment.Create', 'Ingress.Create']
+        'strimzi'    | STRIMZI_JAR | ['KafkaTopic', 'KafkaUser']                                             | ['kubernetes-v1.35.0-swagger.json', 'kafkatopic-strimzi-1.3.0.yml', 'kafkauser-strimzi-1.3.0.yml']   | ['KafkaTopic.Create', 'KafkaUser.Create']
+    }
+
+    def 'statically compiled Ingress operations share the backend type and preserve both port representations'() {
+        when:
+        def target = ingress()
+        def document = TargetWire.document(target)
+
+        then:
+        target.spec.defaultBackend.class == IngressBackend
+        target.spec.rules[0].http.paths[0].backend.class == IngressBackend
+        document.spec.defaultBackend.service.port == [number: 80]
+        document.spec.rules[0].http.paths*.backend*.service*.port == [[name: 'http'], [number: 81]]
+        document.spec.tls == [[hosts: ['api.example.test', 'www.example.test'], secretName: 'example-tls']]
+    }
+
+    @CompileStatic
+    private static Ingress ingress() {
+        Ingress.Create.With {
+            apiVersion 'networking.k8s.io/v1'
+            kind 'Ingress'
+            spec {
+                defaultBackend { service { name 'fallback'; port { number 80 } } }
+                rules { rule {
+                    host 'api.example.test'
+                    http { paths {
+                        path { path '/'; pathType 'Prefix'; backend { service { name 'web'; port { name 'http' } } } }
+                        path { path '/api'; pathType 'Prefix'; backend { service { name 'api'; port { number 81 } } } }
+                    } }
+                } }
+                tls { entry { hosts { host 'api.example.test'; host 'www.example.test' }; secretName 'example-tls' } }
+            }
+        }
+    }
+
+    def 'the original core-target script connects a workload with its route and namespaced identity'() {
+        given:
+        Files.copy(ROOT.resolve('integration/examples/core-targets.render.groovy'), checkout.resolve('core-targets.render.groovy'))
+
+        when:
+        def ledger = KubernetesRenderHost.render(checkout, [:])
+        Path rendered = Path.of('build/rendered/core-targets')
+        Files.createDirectories(rendered)
+        def docs = ledger.contributions().withIndex().collect { contribution, index ->
+            String text = contribution.output().content()
+            Files.writeString(rendered.resolve("${index}.yaml"), text)
+            YAML.readValue(text, Map)
+        }
+
+        then:
+        docs*.kind == ['Deployment', 'Service', 'Ingress', 'ServiceAccount', 'Role', 'RoleBinding']
+        docs.every { it.metadata.namespace == 'warehouse' }
+        docs[0].spec.template.spec.serviceAccountName == docs[3].metadata.name
+        docs[2].spec.rules[0].http.paths[0].backend.service == [name: docs[1].metadata.name, port: [name: docs[1].spec.ports[0].name]]
+        docs[2].spec.tls[0].hosts == [docs[2].spec.rules[0].host]
+        docs[5].roleRef.name == docs[4].metadata.name
+        docs[5].subjects == [[kind: 'ServiceAccount', name: docs[3].metadata.name, namespace: docs[3].metadata.namespace]]
     }
 
     def 'javac resolves generated public Builder methods after the library JAR is compiled'() {
@@ -186,13 +259,14 @@ class KubernetesRenderHostSpec extends Specification {
         target.paused.is(false)
         TargetWire.presence(target, 'replicas') == PresenceState.VALUE
         TargetWire.presence(target, 'paused') == PresenceState.VALUE
+        TargetWire.document(KubernetesRenderHost.serviceAccountProbe()).automountServiceAccountToken == false
     }
 
     @Unroll
     def 'the #boundary boundary rejects #label and returns no ledger'() {
         given:
         Files.writeString(checkout.resolve('10-invalid.render.groovy'), '''
-            import io.schelm.targets.pinned.Deployment
+            import io.schelm.manifests.kubernetes.Deployment
         ''' + authored)
         def released = null
 
@@ -220,7 +294,7 @@ class KubernetesRenderHostSpec extends Specification {
         given:
         Files.writeString(checkout.resolve('10-invalid.render.groovy'), '''
             import groovy.transform.CompileStatic
-            import io.schelm.targets.pinned.DeploymentSpec_DSL
+            import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
             @CompileStatic
             class InvalidProjection {
                 static void project(DeploymentSpec_DSL.Builder target) {

@@ -10,11 +10,13 @@ import yaml
 from jsonschema import Draft4Validator
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFS = ROOT / 'definitions'
-for pin in json.loads((DEFS / 'sources.json').read_text()):
-    assert hashlib.sha256((DEFS / pin['file']).read_bytes()).hexdigest() == pin['sha256'], pin['file']
-swagger = json.loads((DEFS / 'kubernetes-v1.35.0-swagger.json').read_text())
-crd = yaml.safe_load((DEFS / 'kafkatopic-strimzi-1.3.0.yml').read_text())
+KUBERNETES = ROOT / 'libraries/kubernetes/definitions'
+STRIMZI = ROOT / 'libraries/strimzi/definitions'
+for directory in [KUBERNETES, STRIMZI]:
+    for pin in json.loads((directory / 'sources.json').read_text()):
+        assert hashlib.sha256((directory / pin['file']).read_bytes()).hexdigest() == pin['sha256'], pin['file']
+swagger = json.loads((KUBERNETES / 'kubernetes-v1.35.0-swagger.json').read_text())
+crd = yaml.safe_load((STRIMZI / 'kafkatopic-strimzi-1.3.0.yml').read_text())
 version = next(v for v in crd['spec']['versions'] if v['name'] == 'v1')
 
 
@@ -37,7 +39,7 @@ def dialect(node):
     return result
 
 
-user_crd = yaml.safe_load((DEFS / 'kafkauser-strimzi-1.3.0.yml').read_text())
+user_crd = yaml.safe_load((STRIMZI / 'kafkauser-strimzi-1.3.0.yml').read_text())
 user_version = next(v for v in user_crd['spec']['versions'] if v['name'] == 'v1')
 
 schemas = {
@@ -48,6 +50,9 @@ schemas = {
     'ConfigMap': dialect({'$ref': '#/definitions/io.k8s.api.core.v1.ConfigMap', 'definitions': swagger['definitions']}),
     'KafkaUser': dialect(user_version['schema']['openAPIV3Schema']),
 }
+for kind, group in {'Ingress': 'networking.v1', 'ServiceAccount': 'core.v1',
+                    'Role': 'rbac.v1', 'RoleBinding': 'rbac.v1'}.items():
+    schemas[kind] = dialect({'$ref': f'#/definitions/io.k8s.api.{group}.{kind}', 'definitions': swagger['definitions']})
 validators = {kind: Draft4Validator(schema) for kind, schema in schemas.items()}
 if len(sys.argv) == 3 and sys.argv[1] == '--order-journey':
     count = 0
@@ -105,6 +110,15 @@ for file in sorted((ROOT / 'integration/java-consumer/build/rendered/workload').
     workload[document['kind']] = document
 assert set(workload) == {'Deployment', 'Service', 'ConfigMap', 'KafkaTopic', 'KafkaUser'}
 
+core = {}
+for file in sorted((ROOT / 'integration/java-consumer/build/rendered/core-targets').glob('*.yaml')):
+    document = yaml.safe_load(file.read_text())
+    validators[document['kind']].validate(document)
+    core[document['kind']] = document
+assert list(core) == ['Deployment', 'Service', 'Ingress', 'ServiceAccount', 'Role', 'RoleBinding']
+for kind in ['Ingress', 'ServiceAccount', 'Role', 'RoleBinding']:
+    seen[kind] = core[kind]
+
 negative = 0
 
 def rejects(kind, document, keyword, path):
@@ -153,10 +167,17 @@ changed('Deployment', lambda d: d['spec']['template']['spec']['securityContext']
 changed('Deployment', lambda d: d['spec']['template']['spec']['initContainers'][0].pop('name'), 'required', ['spec','template','spec','initContainers',0])
 changed('Deployment', lambda d: d['spec']['template']['spec']['affinity']['nodeAffinity']['requiredDuringSchedulingIgnoredDuringExecution'].pop('nodeSelectorTerms'), 'required', ['spec','template','spec','affinity','nodeAffinity','requiredDuringSchedulingIgnoredDuringExecution'])
 
+changed('Ingress', lambda d: d['spec']['rules'][0]['http']['paths'][0].pop('pathType'),
+        'required', ['spec', 'rules', 0, 'http', 'paths', 0])
+changed('ServiceAccount', lambda d: d.__setitem__('automountServiceAccountToken', 'false'),
+        'type', ['automountServiceAccountToken'])
+changed('Role', lambda d: d['rules'][0].pop('verbs'), 'required', ['rules', 0])
+changed('RoleBinding', lambda d: d.pop('roleRef'), 'required', [])
+
 # A clearly separate authored fixture proves genuine nullable/enum semantics.
-fixture = yaml.safe_load((ROOT / 'libraries/kubernetes-strimzi/src/testDefinitions/semantic-probe.yml').read_text())
+fixture = yaml.safe_load((ROOT / 'libraries/kubernetes/src/testDefinitions/semantic-probe.yml').read_text())
 validators['SemanticProbe'] = Draft4Validator(dialect(fixture['spec']['versions'][0]['schema']['openAPIV3Schema']))
-semantic_path = ROOT / 'libraries/kubernetes-strimzi/build/rendered/semantic.json'
+semantic_path = ROOT / 'libraries/kubernetes/build/rendered/semantic.json'
 semantic = json.loads(semantic_path.read_text())
 validators['SemanticProbe'].validate(semantic)
 assert semantic['spec']['nullable'] is None and semantic['spec']['count'] > 2**63
@@ -166,4 +187,4 @@ bad = copy.deepcopy(semantic); bad['spec'].pop('enabled')
 rejects('SemanticProbe', bad, 'required', ['spec'])
 bad = copy.deepcopy(semantic); bad['spec']['count'] = -1
 rejects('SemanticProbe', bad, 'minimum', ['spec', 'count'])
-print(f'Original-schema validation passed: {positive} existing host YAML documents + ConfigMap/KafkaUser + nullable fixture; {negative} negative controls')
+print(f'Original-schema validation passed: {positive} existing host YAML documents + ConfigMap/KafkaUser + six core resources + nullable fixture; {negative} negative controls')

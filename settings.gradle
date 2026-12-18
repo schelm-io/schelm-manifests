@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 rootProject.name = 'schelm-manifests'
-include 'schelm-manifests-kubernetes-strimzi', 'java-consumer'
-project(':schelm-manifests-kubernetes-strimzi').projectDir = file('libraries/kubernetes-strimzi')
+include 'schelm-manifests-kubernetes', 'schelm-manifests-strimzi', 'java-consumer'
+project(':schelm-manifests-kubernetes').projectDir = file('libraries/kubernetes')
+project(':schelm-manifests-strimzi').projectDir = file('libraries/strimzi')
 project(':java-consumer').projectDir = file('integration/java-consumer')
 // Explicit opt-in: bootstrap tooling is outside the ordinary build/test/CI graph.
 if (providers.gradleProperty('bootstrap').isPresent()) include 'bootstrap'

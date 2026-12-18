@@ -30,10 +30,12 @@ class GeneratorSpec extends Specification {
         root = Path.of(System.getProperty('targets.root'))
         definitions = Files.createDirectories(working.resolve('definitions'))
         for (String filename : [BUILTIN, CRD, 'kafkauser-strimzi-1.3.0.yml', 'sources.json']) {
-            Files.copy(root.resolve('definitions').resolve(filename), definitions.resolve(filename))
+            Files.copy(Path.of(System.getProperty('targets.definitions')).resolve(filename), definitions.resolve(filename))
         }
         selectionFile = working.resolve('selection.json')
-        selection = JSON.readValue(root.resolve('bootstrap/selection.json').toFile(), Map)
+        List kubernetes = JSON.readValue(root.resolve('bootstrap/kubernetes-selection.json').toFile(), Map).resources
+        List strimzi = JSON.readValue(root.resolve('bootstrap/strimzi-selection.json').toFile(), Map).resources
+        selection = [package: 'io.schelm.targetgen.probe', resources: kubernetes + strimzi]
     }
 
     def 'real pinned definitions produce reproducible nested contracts and distinct source selection generator identities'() {
@@ -54,7 +56,7 @@ class GeneratorSpec extends Specification {
             [(BUILTIN): TargetGenerator.sha(Files.readAllBytes(definitions.resolve(BUILTIN))),
              (CRD): TargetGenerator.sha(Files.readAllBytes(definitions.resolve(CRD))),
              ('kafkauser-strimzi-1.3.0.yml'): TargetGenerator.sha(Files.readAllBytes(definitions.resolve('kafkauser-strimzi-1.3.0.yml')))]
-        manifest.selection.resources*.kind == ['Deployment', 'KafkaTopic', 'ConfigMap', 'Service', 'KafkaUser']
+        manifest.selection.resources*.kind == ['Deployment', 'ConfigMap', 'Service', 'KafkaTopic', 'KafkaUser']
         manifest.coverage.any { it.path == '/Deployment/spec/template/spec/containers/*/ports/*/containerPort' }
         manifest.coverage.any { it.path == '/Deployment/spec' && it.excludedFields?.contains('progressDeadlineSeconds') }
         manifest.coverage.any { it.path == '/KafkaTopic/metadata' && it.explicitOverlaySource == BUILTIN }
@@ -476,13 +478,13 @@ class GeneratorSpec extends Specification {
         source(output, 'DeploymentSpecNode').contains('DeploymentSpecNodeNext nextSlot')
         source(output, 'DeploymentSpecNodeNext').contains('String valueSlot')
         !source(output, 'DeploymentSpecNodeNext').contains('nextSlot')
-        !Files.exists(output.resolve('groovy/io/schelm/targets/pinned/DeploymentSpecNodeNextNext.groovy'))
+        !Files.exists(output.resolve('groovy/io/schelm/targetgen/probe/DeploymentSpecNodeNextNext.groovy'))
     }
 
     @Unroll
     def 'metadata overlay reference uses its actual original source and pointer: unsupported=#unsupported'() {
         given:
-        selection.resources = [selection.resources[1]]
+        selection.resources = [selection.resources.find { it.kind == 'KafkaTopic' }]
         mutateBuiltin { doc ->
             doc.definitions[META].get('properties').put('name', ['$ref':'#/definitions/OverlayName'])
             doc.definitions.OverlayName = unsupported ? [type:'string', unexpected:true] : [type:'string']
@@ -513,7 +515,7 @@ class GeneratorSpec extends Specification {
 
     def 'metadata overlay cannot discard an original nullable constraint'() {
         given:
-        selection.resources = [selection.resources[1]]
+        selection.resources = [selection.resources.find { it.kind == 'KafkaTopic' }]
         mutateCrd { it.spec.versions[0].schema.openAPIV3Schema.get('properties').metadata.nullable = true }
         when:
         generate()
@@ -541,7 +543,7 @@ class GeneratorSpec extends Specification {
 
     def 'metadata overlay source must be hash-pinned even for a CRD-only selection'() {
         given:
-        selection.resources = [selection.resources[1]]
+        selection.resources = [selection.resources.find { it.kind == 'KafkaTopic' }]
         List pins = JSON.readValue(definitions.resolve('sources.json').toFile(), List)
         pins.removeAll { it.file == BUILTIN }
         JSON.writeValue(definitions.resolve('sources.json').toFile(), pins)
@@ -678,7 +680,7 @@ class GeneratorSpec extends Specification {
     }
 
     private static String source(Path output, String name) {
-        Files.readString(output.resolve('groovy/io/schelm/targets/pinned/' + name + '.groovy'))
+        Files.readString(output.resolve('groovy/io/schelm/targetgen/probe/' + name + '.groovy'))
     }
 
     private static Map<String, String> snapshot(Path directory) {

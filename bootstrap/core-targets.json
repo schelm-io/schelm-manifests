@@ -1,0 +1,132 @@
+{
+  "package": "io.schelm.manifests.kubernetes",
+  "resources": [
+    {
+      "name": "Ingress",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "pointer": "/definitions/io.k8s.api.networking.v1.Ingress",
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "Ingress",
+      "fields": {
+        "apiVersion": true,
+        "kind": true,
+        "metadata": {
+          "name": true,
+          "namespace": true,
+          "labels": true,
+          "annotations": true
+        },
+        "spec": {
+          "ingressClassName": true,
+          "rules": {
+            "host": true,
+            "http": {
+              "paths": {
+                "path": true,
+                "pathType": true,
+                "backend": {
+                  "service": {
+                    "name": true,
+                    "port": {
+                      "name": true,
+                      "number": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "tls": {
+            "hosts": true,
+            "secretName": true
+          },
+          "defaultBackend": {
+            "service": {
+              "name": true,
+              "port": {
+                "name": true,
+                "number": true
+              }
+            }
+          }
+        }
+      },
+      "scopePath": "/apis/networking.k8s.io/v1/namespaces/{namespace}/ingresses"
+    },
+    {
+      "name": "ServiceAccount",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "pointer": "/definitions/io.k8s.api.core.v1.ServiceAccount",
+      "apiVersion": "v1",
+      "kind": "ServiceAccount",
+      "fields": {
+        "apiVersion": true,
+        "kind": true,
+        "metadata": {
+          "name": true,
+          "namespace": true,
+          "labels": true,
+          "annotations": true
+        },
+        "automountServiceAccountToken": true,
+        "imagePullSecrets": {
+          "name": true
+        }
+      },
+      "scopePath": "/api/v1/namespaces/{namespace}/serviceaccounts"
+    },
+    {
+      "name": "Role",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "pointer": "/definitions/io.k8s.api.rbac.v1.Role",
+      "apiVersion": "rbac.authorization.k8s.io/v1",
+      "kind": "Role",
+      "fields": {
+        "apiVersion": true,
+        "kind": true,
+        "metadata": {
+          "name": true,
+          "namespace": true,
+          "labels": true,
+          "annotations": true
+        },
+        "rules": {
+          "apiGroups": true,
+          "resources": true,
+          "verbs": true,
+          "resourceNames": true
+        }
+      },
+      "scopePath": "/apis/rbac.authorization.k8s.io/v1/namespaces/{namespace}/roles"
+    },
+    {
+      "name": "RoleBinding",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "pointer": "/definitions/io.k8s.api.rbac.v1.RoleBinding",
+      "apiVersion": "rbac.authorization.k8s.io/v1",
+      "kind": "RoleBinding",
+      "fields": {
+        "apiVersion": true,
+        "kind": true,
+        "metadata": {
+          "name": true,
+          "namespace": true,
+          "labels": true,
+          "annotations": true
+        },
+        "roleRef": {
+          "apiGroup": true,
+          "kind": true,
+          "name": true
+        },
+        "subjects": {
+          "apiGroup": true,
+          "kind": true,
+          "name": true,
+          "namespace": true
+        }
+      },
+      "scopePath": "/apis/rbac.authorization.k8s.io/v1/namespaces/{namespace}/rolebindings"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ plugins {
 }
 subprojects {
     apply plugin: 'java-library'
-    if (project.name == 'schelm-manifests-kubernetes-strimzi') {
+    if (project.name in ['schelm-manifests-kubernetes', 'schelm-manifests-strimzi']) {
         apply plugin: 'maven-publish'
         apply from: rootProject.file('gradle/publication-license.gradle')
         publishing {
@@ -28,7 +28,7 @@ subprojects {
 }
 
 tasks.register('validateOriginalSchemas', Exec) {
-    dependsOn ':java-consumer:test', ':schelm-manifests-kubernetes-strimzi:test'
+    dependsOn ':java-consumer:test', ':schelm-manifests-kubernetes:test', ':schelm-manifests-strimzi:test'
     commandLine providers.environmentVariable('SCHELM_TARGETS_PYTHON').getOrElse('python3'), file('qualification/validate-originals.py')
 }
 tasks.named('check') {

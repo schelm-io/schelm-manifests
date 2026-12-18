@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: Apache-2.0
+apply plugin: 'com.blackbuild.convention.groovy'
+apply plugin: 'groovy'
+groovyDependencies { groovyVersion = libs.versions.groovy.get() }
+dependencies {
+    api libs.engine.target.support
+    compileOnly libs.klum.compiler
+    spock libs.spock.core
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation platform(libs.jackson.bom)
+    testImplementation libs.jackson.databind
+}
+sourceSets {
+    metadata.java.srcDir rootProject.file('tooling/library-metadata/src/main/java')
+}
+dependencies {
+    metadataImplementation libs.engine.target.support
+    metadataImplementation platform(libs.jackson.bom)
+    metadataImplementation libs.jackson.yaml
+}
+test { outputs.dir layout.buildDirectory.dir('rendered') }
+
+def definitionDirs = [file('definitions')]
+if (project.name == 'schelm-manifests-strimzi') {
+    definitionDirs += rootProject.file('libraries/kubernetes/definitions')
+}
+def originalDefinitions = tasks.register('originalDefinitions', Sync) {
+    from(definitionDirs) { exclude 'sources.json' }
+    into layout.buildDirectory.dir('originalDefinitions')
+}
+
+def contract = file('src/main/resources/META-INF/schelm/targets/contract.json')
+def metadataResources = layout.buildDirectory.dir('metadataResources')
+tasks.register('recordLibraryMetadata', JavaExec) {
+    dependsOn 'compileGroovy', 'metadataClasses', originalDefinitions
+    def compiled = tasks.named('compileGroovy').get().destinationDirectory
+    classpath = files(compiled) + configurations.runtimeClasspath + sourceSets.metadata.runtimeClasspath
+    mainClass = 'io.schelm.targets.tooling.LibraryMetadata'
+    args compiled.get().asFile, file('src/main/groovy'), contract, originalDefinitions.get().destinationDir, metadataResources.get().dir('META-INF/schelm/targets').asFile
+    inputs.dir compiled
+    inputs.dir 'src/main/groovy'
+    inputs.file contract
+    inputs.files originalDefinitions
+    inputs.dir rootProject.file('tooling/library-metadata/src/main/java')
+    outputs.dir metadataResources
+}
+sourceSets.main.resources.srcDir metadataResources
+['processResources', 'sourcesJar'].each { name ->
+    tasks.named(name) {
+        dependsOn 'recordLibraryMetadata'
+        from(originalDefinitions) {
+            include '*.json', '*.yml'
+            into 'META-INF/schelm/targets'
+        }
+        from(originalDefinitions) {
+            include 'licenses/**'
+            into 'META-INF'
+        }
+    }
+}

@@ -1,11 +1,14 @@
 # ScHelm manifests
 
-The maintained Kubernetes/Strimzi library provides KlumAST types for Deployment,
-ConfigMap, Service, KafkaTopic and KafkaUser. It publishes
-`io.schelm:schelm-manifests-kubernetes-strimzi` with its compiled Builders,
-pinned definitions, licenses and recorded provenance.
+The Manifests product publishes two modules from this repository under one
+version and release lifecycle. Choose the artifacts that own the target roots
+your Application uses. Each artifact owns its JVM package.
 
-The production Schemas live in [libraries/kubernetes-strimzi/src/main/groovy](libraries/kubernetes-strimzi/src/main/groovy).
+| Module | Maven artifact | JVM package | Maintained roots |
+| --- | --- | --- | --- |
+| [Kubernetes](libraries/kubernetes) | `io.schelm:schelm-manifests-kubernetes` | `io.schelm.manifests.kubernetes` | Deployment, ConfigMap, Service, Ingress, ServiceAccount, Role, RoleBinding |
+| [Strimzi](libraries/strimzi) | `io.schelm:schelm-manifests-strimzi` | `io.schelm.manifests.strimzi` | KafkaTopic, KafkaUser |
+
 The separate [Java consumer](integration/java-consumer) compiles against the
 finished target JAR and executes original Groovy RenderScripts. The generic
 target support and YAML backend are published by the
@@ -13,17 +16,19 @@ target support and YAML backend are published by the
 
 ## Contract, provenance and identities
 
-[`definitions/sources.json`](definitions/sources.json) retains the unchanged full
-Kubernetes **v1.35.0** Swagger and Strimzi **1.3.0** KafkaTopic and KafkaUser CRDs, their original
-URLs and SHA-256 pins. The selected CRD version is `kafka.strimzi.io/v1`.
-The original definitions retain their upstream Apache 2.0 licenses
-([Kubernetes](definitions/licenses/kubernetes-1.35.0.txt),
-[Strimzi](definitions/licenses/strimzi-1.3.0.txt)) in the repository and target
-JAR. The maintained types adapt a selection from these originals. Ordinary metadata recording and output validation check the
-local original bytes without running the bootstrap generator.
+The [Kubernetes pins](libraries/kubernetes/definitions/sources.json) and
+[Strimzi pins](libraries/strimzi/definitions/sources.json) record original URLs
+and SHA-256 digests for Kubernetes **v1.35.0** Swagger and Strimzi **1.3.0**
+KafkaTopic and KafkaUser CRDs. The selected CRD version is
+`kafka.strimzi.io/v1`. The unmodified originals and their upstream Apache 2.0
+license texts ship in the binaries and sources. Strimzi also embeds the
+Kubernetes snapshot and license for its ObjectMeta provenance. It has no
+Kubernetes target-class dependency. Ordinary metadata recording and output
+validation check the local original bytes.
 
-The maintained [`contract.json`](libraries/kubernetes-strimzi/src/main/resources/META-INF/schelm/targets/contract.json)
-records sources, initial field selection, selected/excluded scope, schema pointers,
+The maintained [Kubernetes contract](libraries/kubernetes/src/main/resources/META-INF/schelm/targets/contract.json)
+and [Strimzi contract](libraries/strimzi/src/main/resources/META-INF/schelm/targets/contract.json)
+record sources, field selection, selected/excluded scope, schema pointers,
 ObjectMeta enrichment, restrictions and bootstrap lineage. It is descriptive
 library provenance, not a public schema IR or runtime input converter. Update
 this description when a future maintained-source change changes the contract.
@@ -72,7 +77,7 @@ shows a local projection, nested conditions/loops, Deployment and zero/one/five
 KafkaTopics. Ordinary Klum blocks use the maintained types:
 
 ```groovy
-import io.schelm.targets.pinned.Deployment
+import io.schelm.manifests.kubernetes.Deployment
 Map source = model
 String resourceName = source.name
 render(Deployment) {
@@ -146,12 +151,8 @@ The backend reads annotated selected fields rather than arbitrary Groovy propert
 
 ## Maintained support matrix
 
-This is an explicit selection from Kubernetes v1.35.0 and Strimzi 1.3.0, not full
-kind coverage. [`selection.json`](bootstrap/selection.json) lists every supported field;
-[`contract.json`](libraries/kubernetes-strimzi/src/main/resources/META-INF/schelm/targets/contract.json)
-records each selected path's original source and schema pointer, retained local
-assertions and excluded fields. Normal builds compile the maintained sources.
-The optional tool's expanded selection is a bootstrap aid, not production input.
+The module contracts above list supported fields and original pointers. The
+optional [bootstrap selections](bootstrap) are disposable authoring inputs.
 
 | Target / area | Maintained fields |
 | --- | --- |
@@ -168,6 +169,10 @@ The optional tool's expanded selection is a bootstrap aid, not production input.
 | KafkaTopic | apiVersion/kind, metadata; topicName/partitions/replicas; dynamic JSON-like config |
 | KafkaUser | apiVersion/kind, metadata; authentication type and password.valueFrom.secretKeyRef name/key; simple authorization with ACL resource type/name/patternType, operations and host |
 | JVM wire checks | Selected required presence, nullability, scalar/collection types, enum wire names and root GVK |
+| Ingress (`networking.k8s.io/v1`) | Metadata; class, optional default Service backend, host and HTTP paths, pathType, Service port name or number, TLS hosts and Secret name |
+| ServiceAccount (`v1`) | Metadata; token automount and image pull Secret names |
+| Role (`rbac.authorization.k8s.io/v1`) | Metadata; rules with API groups, resources, resource names and verbs |
+| RoleBinding (`rbac.authorization.k8s.io/v1`) | Metadata; role reference and subject kind, API group, name and namespace |
 | Independent offline checks | Finished YAML against the unchanged pinned original definitions; Draft4 assertions with nullable/IntOrString dialect translation |
 | Retained, not locally enforced | CEL, formats/defaults, Kubernetes topology/patch semantics and other server rules; no general admission/defaulting/conversion engine |
 
@@ -330,9 +335,44 @@ normal checks against the pinned engine publications.
 ./gradlew "-Dmaven.repo.local=$repo" -Pbootstrap :bootstrap:test :bootstrap:bootstrapTargets
 ```
 
-The explicit [bootstrap selection](bootstrap/selection.json) produces a
-disposable seed in `build/bootstrap-targets/`. Ordinary builds compile the
-maintained sources directly.
+The default [Kubernetes selection](bootstrap/kubernetes-selection.json) seeds
+candidate native types. Select [Strimzi](bootstrap/strimzi-selection.json) with
+`-PbootstrapSelection=strimzi-selection.json` to seed CRD types in their own JVM
+package. Each invocation replaces the disposable output. To follow the Ingress workflow from
+[issue #3](https://github.com/schelm-io/schelm-manifests/issues/3), use the
+[core selection](bootstrap/core-targets.json):
+
+```sh
+./gradlew "-Dmaven.repo.local=$repo" -Pbootstrap \
+  -PbootstrapSelection=core-targets.json :bootstrap:bootstrapTargets
+```
+
+Inspect the candidate Groovy and generated manifest in
+`build/bootstrap-targets/`. The selection pins the namespaced create operation,
+schema pointer and field subset. Inspect the reference and required-field
+records before curating. The maintained Ingress reuses `IngressBackend`,
+`IngressServiceBackend` and `ServiceBackendPort` between rules and the default
+backend. Its list scopes expose `rule`, `path`, TLS `entry` and `host`. Apply
+curation in `libraries/kubernetes/src/main/groovy` and update that module's
+contract. A subsequent bootstrap only replaces the disposable output.
+
+```sh
+./gradlew "-Dmaven.repo.local=$repo" check publishToMavenLocal
+```
+
+The [core RenderScript](integration/examples/core-targets.render.groovy) runs
+against the finished target JARs. It connects a Deployment and Service to an
+Ingress and uses a ServiceAccount with a Role and RoleBinding in the same
+namespace. It exercises structural output against the pinned originals.
+Kubernetes admission, routing, effective RBAC and deployment are outside these
+checks. Ingress resource backends, legacy ServiceAccount `secrets`, and RBAC
+non-resource rules are outside the maintained slice. Service backend ports use
+the original object with separate `name` and `number` fields. Kubernetes
+admission checks their mutual exclusivity. Token issuance and projected
+service-account token volumes are outside this slice.
+
+See the [Engine Package authoring guide](https://github.com/schelm-io/schelm/blob/main/docs/adopter-journey/package-authoring.md)
+for selecting central and Supplier-owned target libraries.
 
 ## YAML bundles and final-content duplicate checks
 
@@ -531,8 +571,7 @@ public Builder/copy and backend contracts. This paragraph describes the Order
 projection subset; the maintained workload superset is listed above. Neither
 claims a full Kubernetes/Strimzi API.
 
-The exact KafkaUser 1.3.0 original bytes, URL and digest join `sources.json` and
-the library JAR. `contract.json.orderJourney.coverage` records original field
+The Strimzi module records and embeds the exact KafkaUser 1.3.0 original. `contract.json.orderJourney.coverage` records original field
 pointers; unconstrained Strimzi metadata is explicitly enriched with pinned
 ObjectMeta fields. Those original Order additions were maintained directly;
 `orderJourney` records that slice. The `bootstrap` record still identifies the
