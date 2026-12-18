@@ -14,6 +14,8 @@ class DeploymentSpecTemplateMetadata {
     Map<String, String> labelsSlot
     @Field(FieldType.PROTECTED) @Struct.Ignore
     PresenceState labelsPresence = PresenceState.ABSENT
+    /** Returns a read-only copy of the labels, or null when absent. */
+    @Builder.Query
     Map<String, String> getLabels() { labelsPresence == PresenceState.VALUE ? TargetValues.copyMap(labelsSlot) : null }
     @Builder.Method void labels(Map<String, String> supplied) {
         if (supplied == null) { nullLabels(); return }

@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets.example
 
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
 import io.schelm.manifests.kubernetes.*
 import io.schelm.manifests.strimzi.*
 import io.schelm.targets.TargetWire
 import io.schelm.targets.PresenceState
 import io.schelm.targets.yaml.TargetYamlBackend
+import spock.lang.Issue
+import spock.lang.See
 import spock.lang.Specification
+import spock.lang.Tag
 
 class OrderTargetsSpec extends Specification {
     def 'ConfigMap map presence copy and actual backend output retain the existing runtime configuration'() {
@@ -24,6 +28,57 @@ class OrderTargetsSpec extends Specification {
         !TargetWire.document(absent).containsKey('data')
         TargetWire.presence(absent, 'data') == PresenceState.ABSENT
         export('configmap', donor)
+    }
+
+    @Tag("documentary")
+    @See("https://github.com/schelm-io/schelm-manifests/blob/main/docs/authoring-style.md#store-serialized-application-yaml")
+    @Issue("https://github.com/schelm-io/schelm-manifests/issues/4")
+    def 'store serialized application YAML with its final newline'() {
+        given:
+        String applicationYaml = 'server:\n  port: 8080\n'
+        def entry = ConfigMap.Create.With {
+            apiVersion 'v1'
+            kind 'ConfigMap'
+            metadata { name 'inventory-settings' }
+            dataEntry('application.yaml', applicationYaml)
+        }
+        def wholeMap = ConfigMap.Create.With {
+            apiVersion 'v1'
+            kind 'ConfigMap'
+            metadata { name 'inventory-settings' }
+            data(['application.yaml': applicationYaml])
+        }
+        def backend = new TargetYamlBackend()
+        def yaml = new YAMLMapper()
+
+        expect:
+        TargetWire.document(entry) == TargetWire.document(wholeMap)
+        String entryYaml = backend.render(entry).first().content()
+        entryYaml == backend.render(wholeMap).first().content()
+        yaml.readValue(entryYaml, Map) == [
+            apiVersion: 'v1', kind: 'ConfigMap', metadata: [name: 'inventory-settings'],
+            data: ['application.yaml': applicationYaml]
+        ]
+    }
+
+    def 'ConfigMap dataEntry keeps other entries while data replaces the map'() {
+        given:
+        def entry = ConfigMap.Create.With {
+            apiVersion 'v1'
+            kind 'ConfigMap'
+            data([mode: 'production', 'application.yaml': 'old'])
+            dataEntry('application.yaml', 'new')
+        }
+        def wholeMap = ConfigMap.Create.With {
+            apiVersion 'v1'
+            kind 'ConfigMap'
+            data([mode: 'production', 'application.yaml': 'old'])
+            data(['application.yaml': 'new'])
+        }
+
+        expect:
+        TargetWire.document(entry).data == [mode: 'production', 'application.yaml': 'new']
+        TargetWire.document(wholeMap).data == ['application.yaml': 'new']
     }
 
     def 'KafkaUser nested ACL and optional secret references survive public factory copy and YAML serialization'() {

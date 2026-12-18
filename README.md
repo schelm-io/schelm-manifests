@@ -72,6 +72,9 @@ artifact duplicate checks still run after postprocessing.
 
 ## Authoring
 
+The [authoring style guide](docs/authoring-style.md) covers Deployment Pod
+identity, serialized ConfigMap data and conventions for Builder APIs.
+
 [`examples/10-resources.render.groovy`](integration/examples/10-resources.render.groovy)
 shows a local projection, nested conditions/loops, Deployment and zero/one/five
 KafkaTopics. Ordinary Klum blocks use the maintained types:

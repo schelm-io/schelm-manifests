@@ -4,7 +4,12 @@ import com.blackbuild.klum.ast.*
 import com.blackbuild.klum.ast.copy.*
 import io.schelm.targets.*
 
-// Maintained Schema; original authority and supported scope are recorded in contract.json.
+/**
+ * Defines a Deployment's Pod selection and template. Use
+ * {@code matchPodLabels(identity)} to author an equality selector and its
+ * matching Pod identity together. The original authority and supported fields
+ * are recorded in {@code contract.json}.
+ */
 @DSL
 @Overwrite(singles = @Overwrite.Single(OverwriteStrategy.Single.ALWAYS_REPLACE), collections = @Overwrite.Collection(OverwriteStrategy.Collection.ALWAYS_REPLACE), maps = @Overwrite.Map(OverwriteStrategy.Map.ALWAYS_REPLACE))
 class DeploymentSpec {
@@ -99,5 +104,83 @@ class DeploymentSpec {
     }
     @Builder.Method void nullTemplate() { throw new IllegalArgumentException("/Deployment/spec/template (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodTemplateSpec): field is not nullable") }
     @Builder.Method void omitTemplate() { templateSlot = null; templatePresence = PresenceState.ABSENT }
+
+    /**
+     * Returns a read-only copy of the equality selector labels, or null when
+     * the selector or its equality labels are absent.
+     */
+    @Builder.Query
+    Map<String, String> podSelectorLabels() {
+        selectorPresence == PresenceState.VALUE ? selectorSlot.getMatchLabels() : null
+    }
+
+    /** Returns whether the current Pod selector contains any expressions. */
+    @Builder.Query
+    boolean hasPodSelectorExpressions() {
+        selectorPresence == PresenceState.VALUE && selectorSlot.hasMatchExpressions()
+    }
+
+    /**
+     * Returns a read-only copy of the Pod template labels, or null when the
+     * template, its metadata or its labels are absent.
+     */
+    @Builder.Query
+    Map<String, String> podTemplateLabels() {
+        templatePresence == PresenceState.VALUE ? templateSlot.podLabels() : null
+    }
+
+    /**
+     * Sets the Pod equality selector and adds matching Pod template labels.
+     * An absent or empty {@code matchLabels} map can be set. A nonempty map
+     * must equal the supplied identity exactly. Empty {@code matchExpressions}
+     * remain empty and nonempty expressions are rejected. Pod identity labels
+     * may already have the same values. Unrelated Pod labels are retained.
+     * Repeating the same identity is idempotent. Later Builder operations
+     * retain their usual behavior, including replacement by {@code labels(Map)}.
+     *
+     * @param identity nonempty map of String label names to non-null String
+     *                 values used in both the selector and the Pod template
+     * @throws IllegalArgumentException before either write for invalid input,
+     *         a different existing equality selector, nonempty expressions,
+     *         or a conflicting Pod identity label
+     */
+    @Builder.Method @Struct.Ignore
+    void matchPodLabels(Map<String, String> identity) {
+        if (identity == null) {
+            throw new IllegalArgumentException('matchPodLabels requires a nonempty identity map')
+        }
+        Map<String, String> labels = new LinkedHashMap<>(identity)
+        if (labels.isEmpty()) {
+            throw new IllegalArgumentException('matchPodLabels requires a nonempty identity map')
+        }
+        for (Map.Entry<?, ?> entry : labels.entrySet()) {
+            if (!(entry.key instanceof String) || !(entry.value instanceof String)) {
+                throw new IllegalArgumentException('matchPodLabels requires String keys and non-null String values')
+            }
+        }
+
+        Map<String, String> currentMatchLabels = podSelectorLabels()
+        if (currentMatchLabels && !currentMatchLabels.equals(labels)) {
+            throw new IllegalArgumentException('matchPodLabels conflicts with existing selector.matchLabels')
+        }
+        if (hasPodSelectorExpressions()) {
+            throw new IllegalArgumentException('matchPodLabels requires selector.matchExpressions to be empty or absent')
+        }
+        Map<String, String> podLabels = podTemplateLabels()
+        for (Map.Entry<String, String> entry : labels.entrySet()) {
+            if (podLabels?.containsKey(entry.key) && !entry.value.equals(podLabels.get(entry.key))) {
+                throw new IllegalArgumentException("matchPodLabels conflicts with existing Pod label '${entry.key}'")
+            }
+        }
+
+        selector { matchLabels labels }
+        template {
+            metadata {
+                for (Map.Entry<String, String> entry : labels.entrySet()) {
+                    label(entry.key, entry.value)
+                }
+            }
+        }
+    }
 
 }

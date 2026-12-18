@@ -14,6 +14,12 @@ class PodTemplateSpec {
     DeploymentSpecTemplateMetadata metadataSlot
     @Field(FieldType.PROTECTED) @Struct.Ignore
     PresenceState metadataPresence = PresenceState.ABSENT
+    /** Returns a read-only copy of labels, or null when metadata or labels are absent. */
+    @Builder.Query
+    Map<String, String> podLabels() {
+        metadataPresence == PresenceState.VALUE ? metadataSlot.getLabels() : null
+    }
+
     DeploymentSpecTemplateMetadata getMetadata() { metadataPresence == PresenceState.VALUE ? metadataSlot : null }
     @Builder.Method void metadata(@DelegatesToBuilder(DeploymentSpecTemplateMetadata) Closure<?> body) {
         if (body == null) { nullMetadata(); return }
