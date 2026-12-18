@@ -87,6 +87,14 @@ public final class KubernetesRenderHost {
                 var builder = (DeploymentSpec_DSL.Builder<DeploymentSpec>) getDelegate();
                 builder.replicas(0);
                 builder.paused(false);
+                var identity = Map.of("app", "inventory");
+                builder.matchPodLabels(identity);
+                Map<String, String> equalityLabels = builder.podSelectorLabels();
+                Map<String, String> templateLabels = builder.podTemplateLabels();
+                if (!identity.equals(equalityLabels) || !identity.equals(templateLabels)
+                        || builder.hasPodSelectorExpressions()) {
+                    throw new AssertionError("Unexpected Deployment Pod identity");
+                }
                 return null;
             }
         });

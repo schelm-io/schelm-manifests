@@ -14,6 +14,8 @@ class LabelSelector {
     Map<String, String> matchLabelsSlot
     @Field(FieldType.PROTECTED) @Struct.Ignore
     PresenceState matchLabelsPresence = PresenceState.ABSENT
+    /** Returns a read-only copy of the equality labels, or null when absent. */
+    @Builder.Query
     Map<String, String> getMatchLabels() { matchLabelsPresence == PresenceState.VALUE ? TargetValues.copyMap(matchLabelsSlot) : null }
     @Builder.Method void matchLabels(Map<String, String> supplied) {
         if (supplied == null) { nullMatchLabels(); return }
@@ -31,6 +33,12 @@ class LabelSelector {
     LabelMatchExpressions matchExpressionsSlot
     @Field(FieldType.PROTECTED) @Struct.Ignore
     PresenceState matchExpressionsPresence = PresenceState.ABSENT
+    /** Returns whether the expression list contains any requirements. */
+    @Builder.Query
+    boolean hasMatchExpressions() {
+        matchExpressionsPresence == PresenceState.VALUE && (matchExpressionsSlot.getElements() as boolean)
+    }
+
     List<LabelSelectorRequirement> getMatchExpressions() { matchExpressionsPresence == PresenceState.VALUE ? matchExpressionsSlot.elements : null }
     @Builder.Method void matchExpressions(@DelegatesToBuilder(LabelMatchExpressions) Closure<?> body) {
         if (body == null) { nullMatchExpressions(); return }

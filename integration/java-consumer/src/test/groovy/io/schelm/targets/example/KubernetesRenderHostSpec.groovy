@@ -9,10 +9,15 @@ import io.schelm.manifests.kubernetes.Ingress
 import io.schelm.targets.TargetWire
 import io.schelm.targets.PresenceState
 import io.schelm.manifests.kubernetes.Deployment
+import io.schelm.manifests.kubernetes.DeploymentSpec
+import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
 import io.schelm.manifests.strimzi.KafkaTopic
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
 import org.codehaus.groovy.control.MultipleCompilationErrorsException
+import spock.lang.Issue
+import spock.lang.See
 import spock.lang.Specification
+import spock.lang.Tag
 import spock.lang.TempDir
 import spock.lang.Unroll
 
@@ -190,7 +195,7 @@ class KubernetesRenderHostSpec extends Specification {
 
         where:
         module       | artifact    | roots                                                                  | originals                                                                                         | signatures
-        'kubernetes' | TARGET_JAR  | ['Deployment', 'ConfigMap', 'Service', 'Ingress', 'ServiceAccount', 'Role', 'RoleBinding'] | ['kubernetes-v1.35.0-swagger.json'] | ['DeploymentSpec_DSL$Builder.replicas(java.lang.Integer)', 'DeploymentSpec_DSL$Builder.replicas(java.lang.Number)', 'Deployment.Create', 'Ingress.Create']
+        'kubernetes' | TARGET_JAR  | ['Deployment', 'ConfigMap', 'Service', 'Ingress', 'ServiceAccount', 'Role', 'RoleBinding'] | ['kubernetes-v1.35.0-swagger.json'] | ['DeploymentSpec_DSL$Builder.replicas(java.lang.Integer)', 'DeploymentSpec_DSL$Builder.replicas(java.lang.Number)', 'DeploymentSpec_DSL$Builder.matchPodLabels(java.util.Map<java.lang.String, java.lang.String>)', 'Deployment.Create', 'Ingress.Create']
         'strimzi'    | STRIMZI_JAR | ['KafkaTopic', 'KafkaUser']                                             | ['kubernetes-v1.35.0-swagger.json', 'kafkatopic-strimzi-1.3.0.yml', 'kafkauser-strimzi-1.3.0.yml']   | ['KafkaTopic.Create', 'KafkaUser.Create']
     }
 
@@ -257,9 +262,122 @@ class KubernetesRenderHostSpec extends Specification {
         then:
         target.replicas == 0
         target.paused.is(false)
+        target.selector.matchLabels == [app: 'inventory']
+        target.template.metadata.labels == [app: 'inventory']
         TargetWire.presence(target, 'replicas') == PresenceState.VALUE
         TargetWire.presence(target, 'paused') == PresenceState.VALUE
         TargetWire.document(KubernetesRenderHost.serviceAccountProbe()).automountServiceAccountToken == false
+    }
+
+    @Tag("documentary")
+    @See("https://github.com/schelm-io/schelm-manifests/blob/main/docs/authoring-style.md#inspect-pod-identity-before-writing")
+    @Issue("https://github.com/schelm-io/schelm-manifests/issues/4")
+    def 'statically checked Groovy inspects Pod identity and retains label snapshots'() {
+        expect:
+        TargetWire.document(typedPodIdentity()) == [
+            selector: [matchLabels: [app: 'inventory'], matchExpressions: []],
+            template: [metadata: [labels: [app: 'inventory', track: 'stable']]]
+        ]
+    }
+
+    @CompileStatic
+    private static DeploymentSpec typedPodIdentity() {
+        Map<String, String> identity = [app: 'inventory']
+        DeploymentSpec.Create.With {
+            DeploymentSpec_DSL.Builder<DeploymentSpec> builder =
+                (DeploymentSpec_DSL.Builder<DeploymentSpec>) delegate
+            Map<String, String> initialSelection = builder.podSelectorLabels()
+            Map<String, String> initialPodLabels = builder.podTemplateLabels()
+            boolean initialExpressions = builder.hasPodSelectorExpressions()
+            assert initialSelection == null
+            assert initialPodLabels == null
+            assert !initialExpressions
+
+            selector {
+                emptyMatchLabels()
+                matchExpressions { matchExpressionsItem { key 'track'; operator 'Exists' } }
+            }
+            template { metadata { emptyLabels() } }
+            Map<String, String> emptySelection = builder.podSelectorLabels()
+            Map<String, String> emptyPodLabels = builder.podTemplateLabels()
+            boolean configuredExpressions = builder.hasPodSelectorExpressions()
+            assert emptySelection == [:]
+            assert emptyPodLabels == [:]
+            assert configuredExpressions
+
+            selector { emptyMatchExpressions() }
+            matchPodLabels(identity)
+            Map<String, String> selection = builder.podSelectorLabels()
+            Map<String, String> podLabels = builder.podTemplateLabels()
+            assert selection == identity
+            assert podLabels == identity
+            boolean remainingExpressions = builder.hasPodSelectorExpressions()
+            assert !remainingExpressions
+            try {
+                podLabels.put('track', 'invalid')
+                throw new AssertionError('Expected an unmodifiable snapshot')
+            } catch (UnsupportedOperationException expected) {
+                Map<String, String> retainedLabels = builder.podTemplateLabels()
+                assert retainedLabels == identity
+            }
+            template { metadata { label 'track', 'stable' } }
+            Map<String, String> decoratedLabels = builder.podTemplateLabels()
+            assert podLabels == identity
+            assert decoratedLabels == [app: 'inventory', track: 'stable']
+        }
+    }
+
+    def 'structured input cannot invoke the matchPodLabels convenience'() {
+        given:
+        Map input = [matchPodLabels: [app: 'inventory']]
+
+        when:
+        DeploymentSpec.Create.FromStruct(input)
+
+        then:
+        def fromStructFailure = thrown(Exception)
+        fromStructFailure.message.contains('matchPodLabels')
+
+        when:
+        DeploymentSpec.Create.With { applyStruct input }
+
+        then:
+        def overlayFailure = thrown(Exception)
+        overlayFailure.message.contains('matchPodLabels')
+    }
+
+    @Tag("documentary")
+    @See("https://github.com/schelm-io/schelm-manifests/blob/main/docs/authoring-style.md#match-a-deployments-pod-labels")
+    @Issue("https://github.com/schelm-io/schelm-manifests/issues/4")
+    def 'explicit external and native render bodies produce the same Deployment'() {
+        given:
+        List<String> styles = ['explicit', 'external', 'native']
+        Path rendered = Files.createDirectories(ROOT.resolve('integration/java-consumer/build/rendered/pod-identity'))
+
+        when:
+        List<Map> documents = styles.collect { style ->
+            Path source = ROOT.resolve("integration/examples/pod-identity-${style}.render.groovy")
+            Path isolated = Files.createDirectory(checkout.resolve(style))
+            Files.copy(source, isolated.resolve(source.fileName))
+            def ledger = KubernetesRenderHost.render(isolated, [:])
+            assert ledger.contributions().size() == 1
+            String content = ledger.contributions().first().output().content()
+            Files.writeString(rendered.resolve("${style}.yaml"), content)
+            YAML.readValue(content, Map)
+        }
+
+        then:
+        documents.every { it == [
+            apiVersion: 'apps/v1', kind: 'Deployment', metadata: [name: 'inventory'],
+            spec: [
+                selector: [matchLabels: [app: 'inventory', component: 'web']],
+                template: [
+                    metadata: [labels: [track: 'stable', app: 'inventory', component: 'web', version: '1.2.0']],
+                    spec: [containers: [[name: 'app', image: 'example/inventory:1']]]
+                ]
+            ]
+        ] }
+        Path.of(Deployment.protectionDomain.codeSource.location.toURI()).toRealPath() == TARGET_JAR.toRealPath()
     }
 
     @Unroll

@@ -1,0 +1,219 @@
+# Authoring style
+
+Use the smallest operation that expresses the author's intent. Keep the
+wire-level setters available for explicit control over selection, presence and
+replacement. Use a typed Builder method for a local operation owned by one
+resource or child. Keep naming, organization policy and resource composition
+in the Application renderer or Supplier.
+
+## Match a Deployment's Pod labels
+
+Call `matchPodLabels` inside the Deployment's `spec` block when the same
+identity should select the Pods and label the Pod template. Use individual
+`label` calls for decoration before or after the helper. The native method is
+available on the typed Spec Builder and can be called directly in its
+`DELEGATE_ONLY` closure.
+
+### Native Builder method
+
+```groovy
+import io.schelm.manifests.kubernetes.Deployment
+
+Map<String, String> identity = [app: 'inventory', component: 'web']
+render(Deployment) {
+    apiVersion 'apps/v1'
+    kind 'Deployment'
+    metadata { name 'inventory' }
+    spec {
+        template { metadata { label 'track', 'stable' } }
+        matchPodLabels(identity)
+        template {
+            metadata { label 'version', '1.2.0' }
+            spec { containers { container { name 'app'; image 'example/inventory:1' } } }
+        }
+    }
+}
+```
+
+All three callers on this page render this same Deployment. The comparison
+checks parsed values, so YAML key order and quoting can vary.
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+spec:
+  selector:
+    matchLabels: {app: inventory, component: web}
+  template:
+    metadata:
+      labels: {track: stable, app: inventory, component: web, version: '1.2.0'}
+    spec:
+      containers:
+        - name: app
+          image: example/inventory:1
+```
+
+Pass a nonempty map with String keys and non-null String values. An absent
+or empty `matchLabels` is filled. A nonempty one must already equal the
+identity exactly, including its set of keys. Nonempty `matchExpressions`
+cause an error and explicitly empty expressions remain empty. An existing
+Pod label for an identity key may have the same value. A different value
+causes an error, such as `matchPodLabels conflicts with existing Pod label 'app'`
+if the Pod template already labels `app` as `other`.
+
+These input and conflict checks run before either write. Repeating the same
+identity is idempotent and any unrelated Pod labels are retained. Subsequent
+Builder calls follow their usual rules. For example, `labels(Map)` replaces the
+entire Pod label map, so supply the identity labels again if you use it.
+Kubernetes label formatting remains governed by Kubernetes.
+
+The [WorkloadSpec scenario **match Deployment Pod identity and keep decorative labels**](../libraries/kubernetes/src/test/groovy/io/schelm/targets/WorkloadSpec.groovy)
+executes the native calls and checks the complete wire document.
+
+### Explicit Builder calls
+
+```groovy
+import io.schelm.manifests.kubernetes.Deployment
+
+Map<String, String> identity = [app: 'inventory', component: 'web']
+render(Deployment) {
+    apiVersion 'apps/v1'
+    kind 'Deployment'
+    metadata { name 'inventory' }
+    spec {
+        template { metadata { label 'track', 'stable' } }
+        selector { matchLabels identity }
+        template {
+            metadata {
+                label 'app', identity.get('app')
+                label 'component', identity.get('component')
+            }
+        }
+        template {
+            metadata { label 'version', '1.2.0' }
+            spec { containers { container { name 'app'; image 'example/inventory:1' } } }
+        }
+    }
+}
+```
+
+### External consumer helper
+
+This example starts with an unset selector and compatible Pod labels. The
+consumer helper handles that controlled case by replacing the equality selector
+and upserting the identity entries. Its caller casts the delegate to the
+generated Spec Builder type.
+
+```groovy
+package io.schelm.targets.example
+
+import groovy.transform.CompileStatic
+import io.schelm.manifests.kubernetes.DeploymentSpec
+import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
+
+@CompileStatic
+class InventoryLabels {
+    static void apply(DeploymentSpec_DSL.Builder<DeploymentSpec> builder,
+                      Map<String, String> identity) {
+        builder.selector { matchLabels identity }
+        builder.template {
+            metadata {
+                for (Map.Entry<String, String> entry : identity.entrySet()) {
+                    label(entry.key, entry.value)
+                }
+            }
+        }
+    }
+}
+```
+
+```groovy
+import io.schelm.manifests.kubernetes.Deployment
+import io.schelm.manifests.kubernetes.DeploymentSpec
+import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
+import io.schelm.targets.example.InventoryLabels
+
+Map<String, String> identity = [app: 'inventory', component: 'web']
+render(Deployment) {
+    apiVersion 'apps/v1'
+    kind 'Deployment'
+    metadata { name 'inventory' }
+    spec {
+        template { metadata { label 'track', 'stable' } }
+        InventoryLabels.apply((DeploymentSpec_DSL.Builder<DeploymentSpec>) delegate, identity)
+        template {
+            metadata { label 'version', '1.2.0' }
+            spec { containers { container { name 'app'; image 'example/inventory:1' } } }
+        }
+    }
+}
+```
+
+The [KubernetesRenderHostSpec scenario **explicit external and native render bodies produce the same Deployment**](../integration/java-consumer/src/test/groovy/io/schelm/targets/example/KubernetesRenderHostSpec.groovy)
+runs the three complete RenderScripts. The schema check validates each output
+against the pinned Kubernetes original.
+
+### Inspect Pod identity before writing
+
+Within the Spec Builder, `podSelectorLabels()` and `podTemplateLabels()`
+return read-only snapshots, with null for absent labels and an empty map for
+an explicitly empty map. `hasPodSelectorExpressions()` reports whether there
+are any expressions. The queries leave the selector and template as authored.
+
+An authoring helper can inspect the labels from a typed Spec Builder before
+applying a local policy. For example, after `matchPodLabels(identity)` has set
+`app: inventory`, a later decoration leaves the earlier snapshot alone.
+
+```groovy
+Map<String, String> podLabels = builder.podTemplateLabels()
+template { metadata { label 'track', 'stable' } }
+Map<String, String> decoratedLabels = builder.podTemplateLabels()
+assert podLabels == [app: 'inventory']
+assert decoratedLabels == [app: 'inventory', track: 'stable']
+```
+
+The [KubernetesRenderHostSpec scenario **statically checked Groovy inspects Pod identity and retains label snapshots**](../integration/java-consumer/src/test/groovy/io/schelm/targets/example/KubernetesRenderHostSpec.groovy)
+covers absent and explicitly empty labels, expression presence, and the
+unmodifiable snapshot.
+
+## Store serialized application YAML
+
+Give ConfigMap the serialized String from the Application or Supplier,
+including its final newline. The Application or Supplier owns inner YAML,
+validation, omission rules and any configuration hash. With an initially
+empty ConfigMap, these two calls produce the same data and YAML output.
+
+```groovy
+String applicationYaml = 'server:\n  port: 8080\n'
+def entry = ConfigMap.Create.With {
+    apiVersion 'v1'
+    kind 'ConfigMap'
+    metadata { name 'inventory-settings' }
+    dataEntry('application.yaml', applicationYaml)
+}
+def wholeMap = ConfigMap.Create.With {
+    apiVersion 'v1'
+    kind 'ConfigMap'
+    metadata { name 'inventory-settings' }
+    data(['application.yaml': applicationYaml])
+}
+```
+
+The parsed data map contains exactly one key, `application.yaml`, with
+value `"server:\n  port: 8080\n"`. With existing data, `dataEntry` adds or
+updates the specified key and keeps the others. `data(Map)` replaces the whole
+map.
+
+The [OrderTargetsSpec scenario **store serialized application YAML with its final newline**](../integration/java-consumer/src/test/groovy/io/schelm/targets/example/OrderTargetsSpec.groovy)
+compares both calls and checks the exact String after parsing the outer YAML.
+
+## Document the public Builder API
+
+Explain the authoring task and affected fields in method Javadoc. Document
+meaningful parameters, defaults and units, presence behavior, replacement or
+addition, and conflict conditions. Link wire fields to their original schema
+authority and describe local conveniences in terms of the operations they
+compose. Pair a user-facing example and its expected result with an
+[executable documentary test](agents/testing.md).
