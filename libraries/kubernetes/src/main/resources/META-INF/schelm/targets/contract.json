@@ -8,7 +8,6 @@
     }
   ],
   "selection": {
-    "package": "io.schelm.manifests.kubernetes",
     "resources": [
       {
         "name": "Deployment",
@@ -417,7 +416,9 @@
             }
           }
         },
-        "scopePath": "/apis/apps/v1/namespaces/{namespace}/deployments"
+        "scopePath": "/apis/apps/v1/namespaces/{namespace}/deployments",
+        "className": "io.schelm.manifests.kubernetes.workload.Deployment",
+        "metadataClassName": "io.schelm.manifests.base.metadata.ObjectMeta"
       },
       {
         "name": "ConfigMap",
@@ -438,7 +439,9 @@
         "pointer": "/definitions/io.k8s.api.core.v1.ConfigMap",
         "apiVersion": "v1",
         "kind": "ConfigMap",
-        "scopePath": "/api/v1/namespaces/{namespace}/configmaps"
+        "scopePath": "/api/v1/namespaces/{namespace}/configmaps",
+        "className": "io.schelm.manifests.kubernetes.configuration.ConfigMap",
+        "metadataClassName": "io.schelm.manifests.base.metadata.ObjectMeta"
       },
       {
         "name": "Service",
@@ -472,7 +475,9 @@
             "publishNotReadyAddresses": true
           }
         },
-        "scopePath": "/api/v1/namespaces/{namespace}/services"
+        "scopePath": "/api/v1/namespaces/{namespace}/services",
+        "className": "io.schelm.manifests.kubernetes.networking.Service",
+        "metadataClassName": "io.schelm.manifests.base.metadata.ObjectMeta"
       },
       {
         "name": "Ingress",
@@ -524,7 +529,9 @@
             }
           }
         },
-        "scopePath": "/apis/networking.k8s.io/v1/namespaces/{namespace}/ingresses"
+        "scopePath": "/apis/networking.k8s.io/v1/namespaces/{namespace}/ingresses",
+        "className": "io.schelm.manifests.kubernetes.networking.Ingress",
+        "metadataClassName": "io.schelm.manifests.base.metadata.ObjectMeta"
       },
       {
         "name": "ServiceAccount",
@@ -546,7 +553,9 @@
             "name": true
           }
         },
-        "scopePath": "/api/v1/namespaces/{namespace}/serviceaccounts"
+        "scopePath": "/api/v1/namespaces/{namespace}/serviceaccounts",
+        "className": "io.schelm.manifests.kubernetes.rbac.ServiceAccount",
+        "metadataClassName": "io.schelm.manifests.base.metadata.ObjectMeta"
       },
       {
         "name": "Role",
@@ -570,7 +579,9 @@
             "resourceNames": true
           }
         },
-        "scopePath": "/apis/rbac.authorization.k8s.io/v1/namespaces/{namespace}/roles"
+        "scopePath": "/apis/rbac.authorization.k8s.io/v1/namespaces/{namespace}/roles",
+        "className": "io.schelm.manifests.kubernetes.rbac.Role",
+        "metadataClassName": "io.schelm.manifests.base.metadata.ObjectMeta"
       },
       {
         "name": "RoleBinding",
@@ -599,7 +610,9 @@
             "namespace": true
           }
         },
-        "scopePath": "/apis/rbac.authorization.k8s.io/v1/namespaces/{namespace}/rolebindings"
+        "scopePath": "/apis/rbac.authorization.k8s.io/v1/namespaces/{namespace}/rolebindings",
+        "className": "io.schelm.manifests.kubernetes.rbac.RoleBinding",
+        "metadataClassName": "io.schelm.manifests.base.metadata.ObjectMeta"
       }
     ]
   },
@@ -11476,291 +11489,270 @@
   },
   "maintainedSemanticTypes": [
     {
-      "type": "Affinity",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.Affinity"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.Affinity"
     },
     {
-      "type": "Capabilities",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.Capabilities"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.Capabilities"
     },
     {
-      "type": "ConfigMapMetadata",
-      "source": "kubernetes-v1.35.0-swagger.json",
-      "schemaPointers": [
-        "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
-      ]
-    },
-    {
-      "type": "ConfigMapVolumeSource",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.ConfigMapVolumeSource"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.ConfigMapVolumeSource"
     },
     {
-      "type": "Container",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.Container"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.Container"
     },
     {
-      "type": "ContainerPort",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.ContainerPort"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.ContainerPort"
     },
     {
-      "type": "DeploymentMetadata",
-      "source": "kubernetes-v1.35.0-swagger.json",
-      "schemaPointers": [
-        "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
-      ]
-    },
-    {
-      "type": "DeploymentSpec",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.apps.v1.DeploymentSpec"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.DeploymentSpec"
     },
     {
-      "type": "DeploymentSpecTemplateMetadata",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.DeploymentSpecTemplateMetadata"
     },
     {
-      "type": "DeploymentStrategy",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.apps.v1.DeploymentStrategy"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.DeploymentStrategy"
     },
     {
-      "type": "EmptyDirVolumeSource",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.EmptyDirVolumeSource"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.EmptyDirVolumeSource"
     },
     {
-      "type": "EnvVar",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.EnvVar"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.EnvVar"
     },
     {
-      "type": "ExecAction",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.ExecAction"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.ExecAction"
     },
     {
-      "type": "HTTPGetAction",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.HTTPGetAction"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.HTTPGetAction"
     },
     {
-      "type": "HTTPHeader",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.HTTPHeader"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.HTTPHeader"
     },
     {
-      "type": "KeyToPath",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.KeyToPath"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.KeyToPath"
     },
     {
-      "type": "LabelSelector",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.LabelSelector"
     },
     {
-      "type": "LabelSelectorRequirement",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelectorRequirement"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.LabelSelectorRequirement"
     },
     {
-      "type": "NodeAffinity",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.NodeAffinity"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.NodeAffinity"
     },
     {
-      "type": "NodeSelector",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.NodeSelector"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.NodeSelector"
     },
     {
-      "type": "NodeSelectorRequirement",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.NodeSelectorRequirement"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.NodeSelectorRequirement"
     },
     {
-      "type": "NodeSelectorTerm",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.NodeSelectorTerm"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.NodeSelectorTerm"
     },
     {
-      "type": "PersistentVolumeClaimVolumeSource",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.PersistentVolumeClaimVolumeSource"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.PersistentVolumeClaimVolumeSource"
     },
     {
-      "type": "PodAffinity",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.PodAffinity"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.PodAffinity"
     },
     {
-      "type": "PodAffinityTerm",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.PodAffinityTerm"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.PodAffinityTerm"
     },
     {
-      "type": "PodAntiAffinity",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.PodAntiAffinity"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.PodAntiAffinity"
     },
     {
-      "type": "PodSecurityContext",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.PodSecurityContext"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.PodSecurityContext"
     },
     {
-      "type": "PodSpec",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.PodSpec"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.PodSpec"
     },
     {
-      "type": "PodTemplateSpec",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.PodTemplateSpec"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.PodTemplateSpec"
     },
     {
-      "type": "PreferredSchedulingTerm",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.PreferredSchedulingTerm"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.PreferredSchedulingTerm"
     },
     {
-      "type": "Probe",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.Probe"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.Probe"
     },
     {
-      "type": "RollingUpdateDeployment",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.apps.v1.RollingUpdateDeployment"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.RollingUpdateDeployment"
     },
     {
-      "type": "SecretVolumeSource",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.SecretVolumeSource"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.SecretVolumeSource"
     },
     {
-      "type": "SecurityContext",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.SecurityContext"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.SecurityContext"
     },
     {
-      "type": "ServiceMetadata",
-      "source": "kubernetes-v1.35.0-swagger.json",
-      "schemaPointers": [
-        "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
-      ]
-    },
-    {
-      "type": "ServicePort",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.ServicePort"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.networking.ServicePort"
     },
     {
-      "type": "ServiceSpec",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.ServiceSpec"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.networking.ServiceSpec"
     },
     {
-      "type": "TCPSocketAction",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.TCPSocketAction"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.TCPSocketAction"
     },
     {
-      "type": "Volume",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.Volume"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.Volume"
     },
     {
-      "type": "VolumeMount",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.VolumeMount"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.VolumeMount"
     },
     {
-      "type": "WeightedPodAffinityTerm",
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.WeightedPodAffinityTerm"
-      ]
+      ],
+      "className": "io.schelm.manifests.kubernetes.workload.WeightedPodAffinityTerm"
     }
   ],
   "maintainedListScopes": "Owned list Builder scopes preserve their member operation names. RequiredPodAffinityTerms and WeightedPodAffinityTerms are explicitly shared between PodAffinity and PodAntiAffinity; those two upstream model types remain distinct.",
@@ -11769,5 +11761,21 @@
     "generatorSourceSha256": "16762eda6ecea65b564261c3d276d23da005187278c29a4d1fce15148e49b9ef",
     "selectionSha256": "c021054dc2d36e1c7014569f96fbfd43ccd085b1a0b293c52c07866243f83ff9",
     "generatedContractSha256": "f74ae91473f2287bb1c8f4dfcc740c75c354c036eb81e3ec37465d996f970129"
-  }
+  },
+  "packages": [
+    "io.schelm.manifests.kubernetes.configuration",
+    "io.schelm.manifests.kubernetes.networking",
+    "io.schelm.manifests.kubernetes.rbac",
+    "io.schelm.manifests.kubernetes.workload"
+  ],
+  "referencedTypes": [
+    {
+      "className": "io.schelm.manifests.base.metadata.ObjectMeta",
+      "artifact": "io.schelm:schelm-manifests-base",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "schemaPointers": [
+        "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+      ]
+    }
+  ]
 }

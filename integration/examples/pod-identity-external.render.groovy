@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import io.schelm.manifests.kubernetes.Deployment
-import io.schelm.manifests.kubernetes.DeploymentSpec
-import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
+import io.schelm.manifests.kubernetes.workload.Deployment
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec_DSL
 import io.schelm.targets.example.InventoryLabels
 
 Map<String, String> identity = [app: 'inventory', component: 'web']

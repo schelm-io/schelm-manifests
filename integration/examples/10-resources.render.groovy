@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import io.schelm.manifests.kubernetes.Deployment
-import io.schelm.manifests.strimzi.KafkaTopic
+import io.schelm.manifests.kubernetes.workload.Deployment
+import io.schelm.manifests.strimzi.topic.KafkaTopic
 
 // A checkout-local projection; no target-library rebuild is needed to edit this class.
 class WorkloadView {

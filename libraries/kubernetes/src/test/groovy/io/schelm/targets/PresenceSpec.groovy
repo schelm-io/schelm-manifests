@@ -1,8 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets
+import io.schelm.manifests.base.metadata.ObjectMeta
 
 import groovy.transform.CompileStatic
-import io.schelm.manifests.kubernetes.*
+import io.schelm.manifests.kubernetes.configuration.ConfigMap
+import io.schelm.manifests.kubernetes.workload.Container
+import io.schelm.manifests.kubernetes.workload.Deployment
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec
+import io.schelm.manifests.kubernetes.workload.LabelSelector
+import io.schelm.manifests.kubernetes.workload.PodSpec
+import io.schelm.manifests.kubernetes.workload.PodTemplateSpec
+import io.schelm.manifests.kubernetes.workload.ResourceRequirements
+import io.schelm.manifests.kubernetes.workload.SecretKeySelector
 import io.schelm.targets.semantics.*
 import org.codehaus.groovy.control.CompilerConfiguration
 import org.codehaus.groovy.control.MultipleCompilationErrorsException
@@ -13,6 +22,37 @@ import spock.lang.Tag
 import spock.lang.Unroll
 
 class PresenceSpec extends Specification {
+
+    def 'Deployment replaces an owned ObjectMeta snapshot before re-authoring'() {
+        given:
+        def donor = Deployment.Create.With { metadata { emptyAnnotations() } }
+        def absent = Deployment.Create.With {}
+
+        when:
+        def replaced = Deployment.Create.With {
+            metadata { label 'stale', 'value' }
+            copyFrom donor
+            metadata { label 'fresh', 'value' }
+        }
+        def reauthored = Deployment.Create.With {
+            metadata { label 'stale', 'value' }
+            copyFrom absent
+            metadata { name 'fresh' }
+        }
+        def omitted = Deployment.Create.With {
+            metadata { label 'stale', 'value' }
+            copyFrom absent
+        }
+
+        then:
+        TargetWire.document(replaced.metadata) == [labels: [fresh: 'value'], annotations: [:]]
+        TargetWire.document(reauthored.metadata) == [name: 'fresh']
+        TargetWire.presence(omitted, 'metadata') == PresenceState.ABSENT
+        omitted.metadata == null
+        TargetWire.document(donor.metadata) == [annotations: [:]]
+        TargetWire.presence(absent, 'metadata') == PresenceState.ABSENT
+    }
+
     @Tag("documentary")
     @See("https://github.com/schelm-io/schelm-manifests/blob/main/docs/authoring-style.md#omit-fields-or-write-explicit-values")
     @Issue("https://github.com/schelm-io/schelm-manifests/issues/4")
@@ -85,8 +125,8 @@ class PresenceSpec extends Specification {
 
     def 'metadata and selector keep explicit empty map and list operations'() {
         expect:
-        TargetWire.document(DeploymentMetadata.Create.With {}) == [:]
-        TargetWire.document(DeploymentMetadata.Create.With { emptyLabels() }) == [labels: [:]]
+        TargetWire.document(ObjectMeta.Create.With {}) == [:]
+        TargetWire.document(ObjectMeta.Create.With { emptyLabels() }) == [labels: [:]]
         TargetWire.document(LabelSelector.Create.With {}) == [:]
         TargetWire.document(LabelSelector.Create.With { emptyMatchExpressions() }) == [matchExpressions: []]
     }
@@ -493,7 +533,7 @@ class PresenceSpec extends Specification {
 
     def 'null in typed scalar map fails at the wire boundary'() {
         given:
-        def target = DeploymentMetadata.Create.With { label 'null/value', null }
+        def target = ObjectMeta.Create.With { label 'null/value', null }
         when:
         TargetWire.document(target)
         then:
@@ -511,8 +551,7 @@ class PresenceSpec extends Specification {
         when:
         loader.parseClass('''
             import groovy.transform.CompileStatic
-            import groovy.transform.CompileStatic
-import io.schelm.manifests.kubernetes.*
+            import io.schelm.manifests.kubernetes.workload.Deployment
             import io.schelm.targets.semantics.*
             @CompileStatic
             class InvalidAuthoring {

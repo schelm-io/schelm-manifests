@@ -1,0 +1,86 @@
+{
+  "kind": "maintained-target-library-contract-v1",
+  "sources": [
+    {
+      "file": "kubernetes-v1.35.0-swagger.json",
+      "url": "https://raw.githubusercontent.com/kubernetes/kubernetes/v1.35.0/api/openapi-spec/swagger.json",
+      "sha256": "483500149ee52ce5753d75f5639101d985bb4f5e902cc05b1ba7627465d62446"
+    }
+  ],
+  "packages": [
+    "io.schelm.manifests.base.metadata"
+  ],
+  "selection": {
+    "resources": []
+  },
+  "maintainedSemanticTypes": [
+    {
+      "className": "io.schelm.manifests.base.metadata.ObjectMeta",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "schemaPointers": [
+        "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+      ]
+    }
+  ],
+  "referencedTypes": [],
+  "coverage": [
+    {
+      "path": "/ObjectMeta/name",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "schemaPointer": "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta/properties/name",
+      "schema": {
+        "description": "Name must be unique within a namespace. Is required when creating resources, although some resources may allow a client to request the generation of an appropriate name automatically. Name is primarily intended for creation idempotence and configuration definition. Cannot be updated. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#names",
+        "type": "string"
+      },
+      "jvmEnforced": [
+        "type",
+        "nullable"
+      ]
+    },
+    {
+      "path": "/ObjectMeta/namespace",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "schemaPointer": "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta/properties/namespace",
+      "schema": {
+        "description": "Namespace defines the space within which each name must be unique. An empty namespace is equivalent to the \"default\" namespace, but \"default\" is the canonical representation. Not all objects are required to be scoped to a namespace - the value of this field for those objects will be empty.\n\nMust be a DNS_LABEL. Cannot be updated. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces",
+        "type": "string"
+      },
+      "jvmEnforced": [
+        "type",
+        "nullable"
+      ]
+    },
+    {
+      "path": "/ObjectMeta/labels",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "schemaPointer": "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta/properties/labels",
+      "schema": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Map of string keys and values that can be used to organize and categorize (scope and select) objects. May match selectors of replication controllers and services. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels",
+        "type": "object"
+      },
+      "jvmEnforced": [
+        "type",
+        "nullable"
+      ]
+    },
+    {
+      "path": "/ObjectMeta/annotations",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "schemaPointer": "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta/properties/annotations",
+      "schema": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Annotations is an unstructured key value map stored with a resource that may be set by external tools to store and retrieve arbitrary metadata. They are not queryable and should be preserved when modifying objects. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations",
+        "type": "object"
+      },
+      "jvmEnforced": [
+        "type",
+        "nullable"
+      ]
+    }
+  ]
+}

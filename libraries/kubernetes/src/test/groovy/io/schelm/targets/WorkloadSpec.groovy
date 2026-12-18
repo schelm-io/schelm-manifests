@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets
 
-import io.schelm.manifests.kubernetes.*
+import io.schelm.manifests.kubernetes.networking.ServicePort
+import io.schelm.manifests.kubernetes.workload.Deployment
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec
+import io.schelm.manifests.kubernetes.workload.PodSpec
 import groovy.transform.CompileStatic
 import spock.lang.Issue
 import spock.lang.See

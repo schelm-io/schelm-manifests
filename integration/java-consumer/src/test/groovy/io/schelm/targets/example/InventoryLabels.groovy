@@ -2,8 +2,8 @@
 package io.schelm.targets.example
 
 import groovy.transform.CompileStatic
-import io.schelm.manifests.kubernetes.DeploymentSpec
-import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec_DSL
 
 @CompileStatic
 class InventoryLabels {

@@ -20,10 +20,12 @@ dependencies {
 }
 test { outputs.dir layout.buildDirectory.dir('rendered') }
 
-def definitionDirs = [file('definitions')]
+def kubernetesDefinitions = rootProject.file('libraries/kubernetes/definitions')
+def definitionDirs = [kubernetesDefinitions]
 if (project.name == 'schelm-manifests-strimzi') {
-    definitionDirs += rootProject.file('libraries/kubernetes/definitions')
+    definitionDirs += file('definitions')
 }
+def pins = definitionDirs.collect { new File(it, 'sources.json') }
 def originalDefinitions = tasks.register('originalDefinitions', Sync) {
     from(definitionDirs) { exclude 'sources.json' }
     into layout.buildDirectory.dir('originalDefinitions')
@@ -37,6 +39,8 @@ tasks.register('recordLibraryMetadata', JavaExec) {
     classpath = files(compiled) + configurations.runtimeClasspath + sourceSets.metadata.runtimeClasspath
     mainClass = 'io.schelm.targets.tooling.LibraryMetadata'
     args compiled.get().asFile, file('src/main/groovy'), contract, originalDefinitions.get().destinationDir, metadataResources.get().dir('META-INF/schelm/targets').asFile
+    args pins
+    inputs.files pins
     inputs.dir compiled
     inputs.dir 'src/main/groovy'
     inputs.file contract

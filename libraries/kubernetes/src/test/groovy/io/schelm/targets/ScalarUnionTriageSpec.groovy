@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets
 
-import io.schelm.manifests.kubernetes.ServicePort
+import io.schelm.manifests.kubernetes.networking.ServicePort
 import spock.lang.Issue
 import spock.lang.See
 import spock.lang.Specification

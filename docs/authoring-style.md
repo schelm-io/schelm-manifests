@@ -17,7 +17,7 @@ available on the typed Spec Builder and can be called directly in its
 ### Native Builder method
 
 ```groovy
-import io.schelm.manifests.kubernetes.Deployment
+import io.schelm.manifests.kubernetes.workload.Deployment
 
 Map<String, String> identity = [app: 'inventory', component: 'web']
 render(Deployment) {
@@ -75,7 +75,7 @@ executes the native calls and checks the complete wire document.
 ### Explicit Builder calls
 
 ```groovy
-import io.schelm.manifests.kubernetes.Deployment
+import io.schelm.manifests.kubernetes.workload.Deployment
 
 Map<String, String> identity = [app: 'inventory', component: 'web']
 render(Deployment) {
@@ -110,8 +110,8 @@ generated Spec Builder type.
 package io.schelm.targets.example
 
 import groovy.transform.CompileStatic
-import io.schelm.manifests.kubernetes.DeploymentSpec
-import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec_DSL
 
 @CompileStatic
 class InventoryLabels {
@@ -130,9 +130,9 @@ class InventoryLabels {
 ```
 
 ```groovy
-import io.schelm.manifests.kubernetes.Deployment
-import io.schelm.manifests.kubernetes.DeploymentSpec
-import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
+import io.schelm.manifests.kubernetes.workload.Deployment
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec
+import io.schelm.manifests.kubernetes.workload.DeploymentSpec_DSL
 import io.schelm.targets.example.InventoryLabels
 
 Map<String, String> identity = [app: 'inventory', component: 'web']
@@ -280,3 +280,44 @@ addition, and conflict conditions. Link wire fields to their original schema
 authority and describe local conveniences in terms of the operations they
 compose. Pair a user-facing example and its expected result with an
 [executable documentary test](agents/testing.md).
+
+## Author shared resource metadata
+
+Kubernetes and Strimzi resource Builders use the same
+[`ObjectMeta`](../libraries/base/src/main/groovy/io/schelm/manifests/base/metadata/ObjectMeta.groovy)
+from `io.schelm:schelm-manifests-base`. The maintained roots provide it
+through their ordinary dependencies. A local model can also declare a typed
+`ObjectMeta metadata` child and use the same Builder block.
+
+```groovy
+@DSL
+class MetadataExample {
+    ObjectMeta metadata
+}
+
+MetadataExample.Create.With {
+    metadata {
+        name 'inventory'
+        label 'app', 'inventory'
+        emptyAnnotations()
+    }
+}
+```
+
+The metadata document contains `name: inventory`, `labels: {app: inventory}`
+and `annotations: {}`. Namespace is omitted. `label` upserts one entry,
+`labels` replaces the map, and `omitLabels()` removes the wire key.
+The four selected fields reject null. Pod templates retain their labels-only
+Builder. The [ObjectMetaSpec scenario **a local model authors shared metadata without inventing a resource root**](../libraries/base/src/test/groovy/io/schelm/manifests/base/metadata/ObjectMetaSpec.groovy)
+uses a test-local DSL model with no GVK or resource registration.
+
+In a Gradle Package, name the artifacts whose roots the render scripts use.
+For example, select the Kubernetes artifact for
+`io.schelm.manifests.kubernetes.networking.Ingress`, the Strimzi artifact for
+`io.schelm.manifests.strimzi.topic.KafkaTopic`, and the Supplier artifact
+for its derived `SupplierDeployment`. A project-owned `ProjectDeployment`
+comes from `targetLibraries project(':custom-targets')`; a fully owned root
+declares its own target identity and has the same defining-artifact boundary.
+The [Package authoring example](https://github.com/schelm-io/schelm/blob/main/docs/adopter-journey/package-authoring.md#select-manifest-target-libraries)
+shows how the maintained, derived and project targets reach the same Package.
+The shared JAR supplies metadata to those roots and contributes zero roots.

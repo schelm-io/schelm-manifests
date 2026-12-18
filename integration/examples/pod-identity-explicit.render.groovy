@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import io.schelm.manifests.kubernetes.Deployment
+import io.schelm.manifests.kubernetes.workload.Deployment
 
 Map<String, String> identity = [app: 'inventory', component: 'web']
 render(Deployment) {

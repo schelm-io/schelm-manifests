@@ -1,16 +1,17 @@
 # ScHelm manifests
 
-The Manifests product publishes two modules from this repository under one
+The Manifests product publishes three modules from this repository under one
 version and release lifecycle. Choose the artifacts that own the target roots
-your Application uses. Each artifact owns its JVM package.
+your Application uses. Each artifact owns a disjoint set of JVM packages.
 
 | Module | Maven artifact | JVM package | Maintained roots |
 | --- | --- | --- | --- |
-| [Kubernetes](libraries/kubernetes) | `io.schelm:schelm-manifests-kubernetes` | `io.schelm.manifests.kubernetes` | Deployment, ConfigMap, Service, Ingress, ServiceAccount, Role, RoleBinding |
-| [Strimzi](libraries/strimzi) | `io.schelm:schelm-manifests-strimzi` | `io.schelm.manifests.strimzi` | KafkaTopic, KafkaUser |
+| [Base](libraries/base) | `io.schelm:schelm-manifests-base` | `io.schelm.manifests.base.metadata` | None |
+| [Kubernetes](libraries/kubernetes) | `io.schelm:schelm-manifests-kubernetes` | `kubernetes.workload`, `kubernetes.configuration`, `kubernetes.networking`, `kubernetes.rbac` under `io.schelm.manifests` | Deployment, ConfigMap, Service, Ingress, ServiceAccount, Role, RoleBinding |
+| [Strimzi](libraries/strimzi) | `io.schelm:schelm-manifests-strimzi` | `strimzi.topic`, `strimzi.user` under `io.schelm.manifests` | KafkaTopic, KafkaUser |
 
 The separate [Java consumer](integration/java-consumer) compiles against the
-finished target JAR and executes original Groovy RenderScripts. The generic
+finished Base, Kubernetes and Strimzi JARs and executes original Groovy RenderScripts. The generic
 target support and YAML backend are published by the
 [ScHelm engine](https://github.com/schelm-io/schelm).
 
@@ -21,12 +22,15 @@ The [Kubernetes pins](libraries/kubernetes/definitions/sources.json) and
 and SHA-256 digests for Kubernetes **v1.35.0** Swagger and Strimzi **1.3.0**
 KafkaTopic and KafkaUser CRDs. The selected CRD version is
 `kafka.strimzi.io/v1`. The unmodified originals and their upstream Apache 2.0
-license texts ship in the binaries and sources. Strimzi also embeds the
-Kubernetes snapshot and license for its ObjectMeta provenance. It has no
-Kubernetes target-class dependency. Ordinary metadata recording and output
+license texts ship in the binaries and sources. Base and Strimzi also embed the same
+Kubernetes snapshot and license for ObjectMeta provenance. Kubernetes and
+Strimzi both export the same-version Base dependency. The concrete resources
+retain their own metadata wrappers and root-specific schema pointers. Base
+publishes the shared four-field value and has an empty root selection. Ordinary metadata recording and output
 validation check the local original bytes.
 
-The maintained [Kubernetes contract](libraries/kubernetes/src/main/resources/META-INF/schelm/targets/contract.json)
+The maintained [Base contract](libraries/base/src/main/resources/META-INF/schelm/targets/contract.json),
+[Kubernetes contract](libraries/kubernetes/src/main/resources/META-INF/schelm/targets/contract.json)
 and [Strimzi contract](libraries/strimzi/src/main/resources/META-INF/schelm/targets/contract.json)
 record sources, field selection, selected/excluded scope, schema pointers,
 ObjectMeta enrichment, restrictions and bootstrap lineage. It is descriptive
@@ -43,10 +47,9 @@ field subset do not claim full Kubernetes/CRD support.
 The target JAR contains `META-INF/schelm/targets/`:
 
 - `contract.json` and exact original definition bytes describe source authority,
-  scope and seed lineage;
+  scope and, for the two root modules, historical seed lineage;
 - `manifest.json` records the **actual maintained Groovy source digest**, the
-  contract file digest and compiled public ABI digest, plus upstream and bootstrap
-  identities;
+  contract file digest and compiled public ABI digest, plus upstream identities and root-module bootstrap identities;
 - `abi.json` records sorted actual public compiled signatures, generic parents,
   baseline versions and their SHA-256.
 
@@ -80,7 +83,7 @@ shows a local projection, nested conditions/loops, Deployment and zero/one/five
 KafkaTopics. Ordinary Klum blocks use the maintained types:
 
 ```groovy
-import io.schelm.manifests.kubernetes.Deployment
+import io.schelm.manifests.kubernetes.workload.Deployment
 Map source = model
 String resourceName = source.name
 render(Deployment) {
@@ -155,7 +158,7 @@ The backend reads annotated selected fields rather than arbitrary Groovy propert
 ## Maintained support matrix
 
 The module contracts above list supported fields and original pointers. The
-optional [bootstrap selections](bootstrap) are disposable authoring inputs.
+optional [bootstrap selections](bootstrap) are disposable authoring inputs. Their flat seed packages do not describe the maintained package layout.
 
 | Target / area | Maintained fields |
 | --- | --- |

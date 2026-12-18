@@ -1,2 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
 apply from: rootProject.file('gradle/target-library.gradle')
+
+dependencies { api project(':schelm-manifests-base') }

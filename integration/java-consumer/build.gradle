@@ -2,7 +2,7 @@
 apply plugin: 'com.blackbuild.convention.groovy'
 apply plugin: 'groovy'
 groovyDependencies { groovyVersion = libs.versions.groovy.get() }
-def targetJars = ['kubernetes', 'strimzi'].collectEntries { module ->
+def targetJars = ['base', 'kubernetes', 'strimzi'].collectEntries { module ->
     [(module): rootProject.project(":schelm-manifests-${module}").tasks.named('jar')]
 }
 dependencies {
@@ -17,7 +17,10 @@ dependencies {
     testImplementation platform(libs.jackson.bom)
     testImplementation libs.jackson.yaml
 }
+def baseSourcesJar = rootProject.project(':schelm-manifests-base').tasks.named('sourcesJar')
 test {
+    inputs.files baseSourcesJar
+    systemProperty 'targets.base.sourcesJar', baseSourcesJar.get().archiveFile.get().asFile
     systemProperty 'targets.root', rootProject.projectDir
     systemProperty 'targets.kubeconform', providers.gradleProperty('schelmKubeconform').getOrElse('kubeconform')
     targetJars.each { module, jar -> systemProperty "targets.${module}.jar", jar.get().archiveFile.get().asFile }

@@ -2,8 +2,10 @@
 package io.schelm.targets.example
 
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
-import io.schelm.manifests.kubernetes.*
-import io.schelm.manifests.strimzi.*
+import io.schelm.manifests.kubernetes.configuration.ConfigMap
+import io.schelm.manifests.strimzi.user.KafkaUser
+import io.schelm.manifests.strimzi.user.KafkaUserAclOperation
+import io.schelm.manifests.strimzi.user.KafkaUserSpecAuthentication
 import io.schelm.targets.TargetWire
 import io.schelm.targets.PresenceState
 import io.schelm.targets.yaml.TargetYamlBackend
