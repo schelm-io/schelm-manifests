@@ -178,6 +178,56 @@ The [KubernetesRenderHostSpec scenario **statically checked Groovy inspects Pod 
 covers absent and explicitly empty labels, expression presence, and the
 unmodifiable snapshot.
 
+## Omit fields or write explicit values
+
+Leave `replicas` unassigned to let the Kubernetes API server default it to
+one. Set `replicas 0` to request zero replicas. An empty `metadata {}`
+block explicitly supplies a Pod metadata object. The selector in this example
+matches Pods without the `inventory-disabled` label, including the unlabeled
+Pod template.
+
+```groovy
+def deployment = Deployment.Create.With {
+    apiVersion 'apps/v1'
+    kind 'Deployment'
+    metadata { name 'inventory' }
+    spec {
+        replicas 0
+        paused false
+        selector {
+            matchExpressions {
+                matchExpressionsItem {
+                    key 'inventory-disabled'
+                    operator 'DoesNotExist'
+                }
+            }
+        }
+        template {
+            metadata {}
+            spec { containers { container { name 'app'; image 'example/inventory:1' } } }
+        }
+    }
+}
+```
+
+The emitted values include `spec.replicas: 0`, `spec.paused: false`, and
+`spec.template.metadata: {}`. Build the same Deployment without those three
+calls and all three keys are absent. The
+[PresenceSpec scenario **Deployment distinguishes unassigned fields from zero and an empty Pod metadata block**](../libraries/kubernetes/src/test/groovy/io/schelm/targets/PresenceSpec.groovy)
+builds both Deployments and checks their wire documents.
+
+`emptyLabels()` and `emptyMatchExpressions()` explicitly write an empty
+map on metadata and an empty list on a selector, respectively. `dataEntry('empty.txt', '')` writes an empty
+file value on a ConfigMap. An `omit…()` operation removes the corresponding
+key until the Builder supplies another value. An allowed explicit null writes
+a key with a null value. The [presence and copy contract](../README.md#presence-scalars-and-copy)
+describes the state markers and snapshot behavior.
+
+For a Service port, `targetPort IntOrString.of(8080)` and `targetPort 8080`
+both write an integer. `targetPort '8080'` writes a string. The numeric
+overload rejects decimals and values outside the signed 32-bit range before
+updating the field.
+
 ## Store serialized application YAML
 
 Give ConfigMap the serialized String from the Application or Supplier,
