@@ -164,6 +164,11 @@ class KubernetesRenderHostSpec extends Specification {
         abi.signatures == abi.signatures.sort(false)
         signatures.every { expected -> abi.signatures.any { it.contains(expected) } }
         contract.selection.resources*.name.toSet() == roots.toSet()
+        !contract.maintainedSemanticTypes.empty
+        contract.maintainedSemanticTypes.each { semanticType ->
+            String type = "${contract.selection.package}.${semanticType.type}".replace('.', '/')
+            assert jar.getJarEntry("${type}.class") != null : "${semanticType.type} must be defined in ${artifact.fileName}"
+        }
         !contract.coverage.empty
         manifest.bootstrap == contract.bootstrap
         contract.bootstrap.revision ==~ /[0-9a-f]{40}/

@@ -11462,8 +11462,7 @@
         "schemaPointer": "/definitions/io.k8s.api.core.v1.ConfigMap/properties/data"
       }
     ],
-    "enums": "Selected scalar string enum setters reject unknown values; ACL operation items use an exact finite enum. Original-schema validation remains independent.",
-    "lineage": "ConfigMap/KafkaUser are maintained additions, not bootstrap output."
+    "lineage": "ConfigMap was added directly to the maintained sources after the bootstrap seed."
   },
   "issue82": "Maintained sources are explicitly curated to share pinned Kubernetes semantic types and list scopes (131 to 85 source files); normal builds never regenerate them. LabelSelector is shared across Deployment and affinity, exposing its existing maintained matchExpressions subset at Deployment.selector. Different upstream definitions remain distinct.",
   "intOrString": {
@@ -11579,20 +11578,6 @@
       "source": "kubernetes-v1.35.0-swagger.json",
       "schemaPointers": [
         "/definitions/io.k8s.api.core.v1.HTTPHeader"
-      ]
-    },
-    {
-      "type": "KafkaTopicMetadata",
-      "source": "kubernetes-v1.35.0-swagger.json",
-      "schemaPointers": [
-        "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
-      ]
-    },
-    {
-      "type": "KafkaUserMetadata",
-      "source": "kubernetes-v1.35.0-swagger.json",
-      "schemaPointers": [
-        "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
       ]
     },
     {

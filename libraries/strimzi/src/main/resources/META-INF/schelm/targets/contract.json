@@ -1184,10 +1184,26 @@
       }
     ],
     "enums": "Selected scalar string enum setters reject unknown values; ACL operation items use an exact finite enum. Original-schema validation remains independent.",
-    "lineage": "ConfigMap/KafkaUser are maintained additions, not bootstrap output."
+    "lineage": "KafkaUser was added directly to the maintained sources after the bootstrap seed."
   },
   "cel": {
     "rules": "Retained verbatim in coverage and exact original snapshots with original source/schemaPointer",
     "enforcement": "Neither JVM nor offline JSON Schema evaluates CEL; Kubernetes admission is required."
-  }
+  },
+  "maintainedSemanticTypes": [
+    {
+      "type": "KafkaTopicMetadata",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "schemaPointers": [
+        "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+      ]
+    },
+    {
+      "type": "KafkaUserMetadata",
+      "source": "kubernetes-v1.35.0-swagger.json",
+      "schemaPointers": [
+        "/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+      ]
+    }
+  ]
 }
