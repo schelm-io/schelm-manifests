@@ -122,6 +122,8 @@ class KubernetesRenderHostSpec extends Specification {
         context.close()
     }
 
+    // A sorted copy preserves the ABI signature order being checked.
+    @SuppressWarnings("groovydre:S8309")
     def 'maintained target JAR retains source provenance contract and actual compiled public ABI'() {
         given:
         def jar = new java.util.jar.JarFile(TARGET_JAR.toFile())
