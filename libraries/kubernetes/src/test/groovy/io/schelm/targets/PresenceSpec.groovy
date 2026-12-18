@@ -6,10 +6,136 @@ import io.schelm.manifests.kubernetes.*
 import io.schelm.targets.semantics.*
 import org.codehaus.groovy.control.CompilerConfiguration
 import org.codehaus.groovy.control.MultipleCompilationErrorsException
+import spock.lang.Issue
+import spock.lang.See
 import spock.lang.Specification
+import spock.lang.Tag
 import spock.lang.Unroll
 
 class PresenceSpec extends Specification {
+    @Tag("documentary")
+    @See("https://github.com/schelm-io/schelm-manifests/blob/main/docs/authoring-style.md#omit-fields-or-write-explicit-values")
+    @Issue("https://github.com/schelm-io/schelm-manifests/issues/4")
+    def 'Deployment distinguishes unassigned fields from zero and an empty Pod metadata block'() {
+        given:
+        def explicit = Deployment.Create.With {
+            apiVersion 'apps/v1'
+            kind 'Deployment'
+            metadata { name 'inventory' }
+            spec {
+                replicas 0
+                paused false
+                selector {
+                    matchExpressions {
+                        matchExpressionsItem {
+                            key 'inventory-disabled'
+                            operator 'DoesNotExist'
+                        }
+                    }
+                }
+                template {
+                    metadata {}
+                    spec { containers { container { name 'app'; image 'example/inventory:1' } } }
+                }
+            }
+        }
+        def omitted = Deployment.Create.With {
+            apiVersion 'apps/v1'
+            kind 'Deployment'
+            metadata { name 'inventory' }
+            spec {
+                selector {
+                    matchExpressions {
+                        matchExpressionsItem {
+                            key 'inventory-disabled'
+                            operator 'DoesNotExist'
+                        }
+                    }
+                }
+                template {
+                    spec { containers { container { name 'app'; image 'example/inventory:1' } } }
+                }
+            }
+        }
+
+        expect:
+        Map explicitSpec = TargetWire.document(explicit).spec
+        explicitSpec.replicas == 0
+        explicitSpec.paused.is(false)
+        explicitSpec.template.metadata == [:]
+
+        Map omittedSpec = TargetWire.document(omitted).spec
+        !omittedSpec.containsKey('replicas')
+        !omittedSpec.containsKey('paused')
+        !omittedSpec.template.containsKey('metadata')
+    }
+
+    def 'ConfigMap keeps a deliberately empty file'() {
+        given:
+        def config = ConfigMap.Create.With {
+            apiVersion 'v1'
+            kind 'ConfigMap'
+            metadata { name 'inventory-settings' }
+            dataEntry('empty.txt', '')
+        }
+
+        expect:
+        TargetWire.document(config).data == ['empty.txt': '']
+    }
+
+    def 'metadata and selector keep explicit empty map and list operations'() {
+        expect:
+        TargetWire.document(DeploymentMetadata.Create.With {}) == [:]
+        TargetWire.document(DeploymentMetadata.Create.With { emptyLabels() }) == [labels: [:]]
+        TargetWire.document(LabelSelector.Create.With {}) == [:]
+        TargetWire.document(LabelSelector.Create.With { emptyMatchExpressions() }) == [matchExpressions: []]
+    }
+
+    def 'AutoCreate allocates a child without recording authored presence'() {
+        given:
+        def implicit = AutoCreatedMetadata.Create.With {}
+        def explicit = AutoCreatedMetadata.Create.With { metadata {} }
+        def allocated = implicit.metadataSlot
+        def stateBeforeRead = TargetWire.presence(implicit, 'metadata')
+        def childBeforeRead = TargetWire.document(allocated)
+
+        when:
+        def read = implicit.metadata
+        def document = TargetWire.document(implicit)
+
+        then:
+        allocated instanceof AutoCreatedMetadata.Child
+        read == null
+        implicit.metadataSlot.is(allocated)
+        TargetWire.document(allocated) == childBeforeRead
+        stateBeforeRead == PresenceState.ABSENT
+        TargetWire.presence(implicit, 'metadata') == stateBeforeRead
+        document == [:]
+        TargetWire.presence(explicit, 'metadata') == PresenceState.VALUE
+        TargetWire.document(explicit) == [metadata: [:]]
+    }
+
+    def 'a new replica count after omission becomes the emitted value'() {
+        given:
+        def original = DeploymentSpec.Create.With {
+            selector { matchLabel 'app', 'inventory' }
+            template {
+                metadata { label 'app', 'inventory' }
+                spec { containers { container { name 'app'; image 'example/inventory:1' } } }
+            }
+            replicas 3
+        }
+        def omitted = DeploymentSpec.Create.With { copyFrom original; omitReplicas() }
+        def reassigned = DeploymentSpec.Create.With { copyFrom omitted; replicas 0 }
+
+        expect:
+        TargetWire.document(original).replicas == 3
+        TargetWire.presence(omitted, 'replicas') == PresenceState.ABSENT
+        !TargetWire.document(omitted).containsKey('replicas')
+        TargetWire.presence(reassigned, 'replicas') == PresenceState.VALUE
+        TargetWire.document(reassigned).replicas == 0
+    }
+
     def 'valid field names matching un-emitted scalar and object empty operations compile and render'() {
         given:
         def target = SemanticProbe.Create.With {
@@ -105,9 +231,10 @@ class PresenceSpec extends Specification {
         DeploymentSpec.Create.With { replicas supplied }
     }
 
-    def 'copying a complete snapshot replaces existing empty and absent payloads'() {
+    def 'copying complete snapshots replaces populated fields with null, empty or absent fields'() {
         given:
         def empty = SemanticProbeSpec.Create.With {
+            nullNullable()
             externalName 'empty'; enabled false; count 0
             emptyLabels(); emptyItems()
         }
@@ -122,10 +249,57 @@ class PresenceSpec extends Specification {
             label 'before', 'x'; items { item 'before' }; nullable 'before'
             copyFrom absent
         }
+        def repopulated = SemanticProbeSpec.Create.With {
+            items { item 'before' }
+            copyFrom absent
+            items { item 'fresh' }
+        }
+        def reconfigured = SemanticProbeSpec.Create.With {
+            copyFrom empty
+            nullable 'after'
+            label 'after', 'entry'
+            items { item 'after' }
+        }
+
         expect:
-        TargetWire.document(replaced) == ['external-name':'empty', enabled:false, count:BigInteger.ZERO, labels:[:], items:[]]
-        TargetWire.document(removed) == ['external-name':'absent', enabled:false, count:BigInteger.ZERO]
+        Map emptySnapshot = ['external-name': 'empty', enabled: false, count: BigInteger.ZERO,
+                             nullable: null, labels: [:], items: []]
+        TargetWire.document(replaced) == emptySnapshot
+        TargetWire.presence(replaced, 'nullable') == PresenceState.NULL
+        TargetWire.document(reconfigured) == ['external-name': 'empty', enabled: false, count: BigInteger.ZERO,
+                                               nullable: 'after', labels: [after: 'entry'], items: ['after']]
+        TargetWire.document(empty) == emptySnapshot
+        Map absentSnapshot = ['external-name': 'absent', enabled: false, count: BigInteger.ZERO]
+        TargetWire.document(removed) == absentSnapshot
+        TargetWire.presence(removed, 'items') == PresenceState.ABSENT
+        TargetWire.document(repopulated) == absentSnapshot + [items: ['fresh']]
+        TargetWire.document(absent) == absentSnapshot
         removed.nullableSlot == null
+    }
+
+    def 'copying #donorState Pod metadata clears old labels before new authoring'() {
+        given:
+        def copied = PodTemplateSpec.Create.With {
+            metadata { label 'old', 'entry' }
+            copyFrom donor
+        }
+        def reauthored = PodTemplateSpec.Create.With {
+            metadata { label 'old', 'entry' }
+            copyFrom donor
+            metadata { label 'new', 'entry' }
+        }
+
+        expect:
+        TargetWire.presence(copied, 'metadata') == donorState
+        TargetWire.document(copied) == donorDocument
+        TargetWire.document(reauthored) == [metadata: [labels: ['new': 'entry']]]
+        TargetWire.presence(donor, 'metadata') == donorState
+        TargetWire.document(donor) == donorDocument
+
+        where:
+        donorState           | donorDocument   | donor
+        PresenceState.ABSENT | [:]             | PodTemplateSpec.Create.With {}
+        PresenceState.VALUE  | [metadata: [:]] | PodTemplateSpec.Create.With { metadata {} }
     }
 
     def 'nullable fixture output is exported for independent original schema validation'() {
@@ -219,6 +393,8 @@ class PresenceSpec extends Specification {
             omitItems()
         }
         def appended = SemanticProbeSpec.Create.With {
+            label 'before', 'entry'
+            items { item 'before' }
             copyFrom donor
             items { item 'second' }
         }
@@ -235,6 +411,7 @@ class PresenceSpec extends Specification {
         TargetWire.presence(reset, 'nullable') == PresenceState.NULL
         TargetWire.document(omitted) == ['external-name': 'donor', enabled: false, count: BigInteger.ZERO]
         ['nullable', 'labels', 'items'].every { TargetWire.presence(omitted, it) == PresenceState.ABSENT }
+        TargetWire.document(appended).labels == [old: 'entry']
         TargetWire.document(appended).items == ['first', 'second']
         TargetWire.document(resetAndAppended).items == ['replacement']
         TargetWire.document(resetAndAppended).nullable == 'new'
