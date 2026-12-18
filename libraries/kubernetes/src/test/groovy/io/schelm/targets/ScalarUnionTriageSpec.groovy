@@ -2,10 +2,16 @@
 package io.schelm.targets
 
 import io.schelm.manifests.kubernetes.ServicePort
+import spock.lang.Issue
+import spock.lang.See
 import spock.lang.Specification
+import spock.lang.Tag
 
 /** ServicePort wire conversion and the public KlumAST scalar-union FromStruct reproducer. */
 class ScalarUnionTriageSpec extends Specification {
+    @Tag("documentary")
+    @See("https://github.com/schelm-io/schelm-manifests/blob/main/docs/authoring-style.md#choose-a-numeric-or-named-service-port")
+    @Issue("https://github.com/schelm-io/schelm-manifests/issues/4")
     def 'ServicePort preserves the selected arm through its public overloads'() {
         given:
         def canonical = ServicePort.Create.With { port 80; targetPort IntOrString.of(8080) }

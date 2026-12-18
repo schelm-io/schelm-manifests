@@ -223,10 +223,23 @@ key until the Builder supplies another value. An allowed explicit null writes
 a key with a null value. The [presence and copy contract](../README.md#presence-scalars-and-copy)
 describes the state markers and snapshot behavior.
 
-For a Service port, `targetPort IntOrString.of(8080)` and `targetPort 8080`
-both write an integer. `targetPort '8080'` writes a string. The numeric
-overload rejects decimals and values outside the signed 32-bit range before
-updating the field.
+### Choose a numeric or named Service port
+
+The `targetPort` overload preserves the supplied scalar type.
+
+```groovy
+def canonical = ServicePort.Create.With { port 80; targetPort IntOrString.of(8080) }
+def converted = ServicePort.Create.With { port 80; targetPort 8080 }
+def named = ServicePort.Create.With { port 80; targetPort '8080' }
+```
+
+The first two produce `{port: 80, targetPort: 8080}` with an integer
+`targetPort`. The third produces `{port: 80, targetPort: "8080"}` with a
+string `targetPort`. The numeric overload rejects decimals and values outside
+the signed 32-bit range before updating the field.
+
+The [ScalarUnionTriageSpec scenario **ServicePort preserves the selected arm through its public overloads**](../libraries/kubernetes/src/test/groovy/io/schelm/targets/ScalarUnionTriageSpec.groovy)
+asserts all three wire results.
 
 ## Store serialized application YAML
 

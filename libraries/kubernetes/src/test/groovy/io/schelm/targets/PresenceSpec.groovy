@@ -249,6 +249,11 @@ class PresenceSpec extends Specification {
             label 'before', 'x'; items { item 'before' }; nullable 'before'
             copyFrom absent
         }
+        def repopulated = SemanticProbeSpec.Create.With {
+            items { item 'before' }
+            copyFrom absent
+            items { item 'fresh' }
+        }
         def reconfigured = SemanticProbeSpec.Create.With {
             copyFrom empty
             nullable 'after'
@@ -264,8 +269,37 @@ class PresenceSpec extends Specification {
         TargetWire.document(reconfigured) == ['external-name': 'empty', enabled: false, count: BigInteger.ZERO,
                                                nullable: 'after', labels: [after: 'entry'], items: ['after']]
         TargetWire.document(empty) == emptySnapshot
-        TargetWire.document(removed) == ['external-name':'absent', enabled:false, count:BigInteger.ZERO]
+        Map absentSnapshot = ['external-name': 'absent', enabled: false, count: BigInteger.ZERO]
+        TargetWire.document(removed) == absentSnapshot
+        TargetWire.presence(removed, 'items') == PresenceState.ABSENT
+        TargetWire.document(repopulated) == absentSnapshot + [items: ['fresh']]
+        TargetWire.document(absent) == absentSnapshot
         removed.nullableSlot == null
+    }
+
+    def 'copying #donorState Pod metadata clears old labels before new authoring'() {
+        given:
+        def copied = PodTemplateSpec.Create.With {
+            metadata { label 'old', 'entry' }
+            copyFrom donor
+        }
+        def reauthored = PodTemplateSpec.Create.With {
+            metadata { label 'old', 'entry' }
+            copyFrom donor
+            metadata { label 'new', 'entry' }
+        }
+
+        expect:
+        TargetWire.presence(copied, 'metadata') == donorState
+        TargetWire.document(copied) == donorDocument
+        TargetWire.document(reauthored) == [metadata: [labels: ['new': 'entry']]]
+        TargetWire.presence(donor, 'metadata') == donorState
+        TargetWire.document(donor) == donorDocument
+
+        where:
+        donorState           | donorDocument   | donor
+        PresenceState.ABSENT | [:]             | PodTemplateSpec.Create.With {}
+        PresenceState.VALUE  | [metadata: [:]] | PodTemplateSpec.Create.With { metadata {} }
     }
 
     def 'nullable fixture output is exported for independent original schema validation'() {
