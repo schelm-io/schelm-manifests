@@ -2,7 +2,7 @@
 package io.schelm.targets
 
 import groovy.transform.CompileStatic
-import io.schelm.targets.pinned.*
+import io.schelm.manifests.kubernetes.*
 import io.schelm.targets.semantics.*
 import org.codehaus.groovy.control.CompilerConfiguration
 import org.codehaus.groovy.control.MultipleCompilationErrorsException
@@ -335,7 +335,7 @@ class PresenceSpec extends Specification {
         loader.parseClass('''
             import groovy.transform.CompileStatic
             import groovy.transform.CompileStatic
-import io.schelm.targets.pinned.*
+import io.schelm.manifests.kubernetes.*
             import io.schelm.targets.semantics.*
             @CompileStatic
             class InvalidAuthoring {

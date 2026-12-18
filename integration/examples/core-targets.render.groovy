@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import io.schelm.targets.pinned.*
+import io.schelm.manifests.kubernetes.*
 
 String appName = 'inventory'
 String namespaceName = 'warehouse'

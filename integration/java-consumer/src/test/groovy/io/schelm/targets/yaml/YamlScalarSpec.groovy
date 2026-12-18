@@ -2,7 +2,7 @@
 package io.schelm.targets.yaml
 
 import io.schelm.renderexec.ContributionContent
-import io.schelm.targets.pinned.ConfigMap
+import io.schelm.manifests.kubernetes.ConfigMap
 import com.fasterxml.jackson.databind.ObjectMapper
 import spock.lang.Specification
 import spock.lang.TempDir

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets.example
 
-import io.schelm.targets.pinned.*
+import io.schelm.manifests.kubernetes.*
+import io.schelm.manifests.strimzi.*
 import io.schelm.targets.TargetWire
 import io.schelm.targets.PresenceState
 import io.schelm.targets.yaml.TargetYamlBackend

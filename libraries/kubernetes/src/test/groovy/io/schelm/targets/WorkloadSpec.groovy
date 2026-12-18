@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets
 
-import io.schelm.targets.pinned.*
+import io.schelm.manifests.kubernetes.*
 import groovy.transform.CompileStatic
 import spock.lang.Specification
 import spock.lang.Unroll

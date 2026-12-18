@@ -4,12 +4,12 @@ package io.schelm.targets.example
 import groovy.transform.CompileStatic
 import io.schelm.renderexec.RenderExecutionException
 import io.schelm.renderplan.RenderPlanException
-import io.schelm.targets.pinned.IngressBackend
-import io.schelm.targets.pinned.Ingress
+import io.schelm.manifests.kubernetes.IngressBackend
+import io.schelm.manifests.kubernetes.Ingress
 import io.schelm.targets.TargetWire
 import io.schelm.targets.PresenceState
-import io.schelm.targets.pinned.Deployment
-import io.schelm.targets.pinned.KafkaTopic
+import io.schelm.manifests.kubernetes.Deployment
+import io.schelm.manifests.strimzi.KafkaTopic
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
 import org.codehaus.groovy.control.MultipleCompilationErrorsException
 import spock.lang.Specification
@@ -163,6 +163,10 @@ class KubernetesRenderHostSpec extends Specification {
         abi.sha256 == computedAbi
         abi.signatures == abi.signatures.sort(false)
         signatures.every { expected -> abi.signatures.any { it.contains(expected) } }
+        contract.selection.package == "io.schelm.manifests.${module}".toString()
+        jar.entries().findAll { it.name.endsWith('.class') }.collect {
+            it.name.substring(0, it.name.lastIndexOf('/')).replace('/', '.')
+        }.toSet() == [contract.selection.package].toSet()
         contract.selection.resources*.name.toSet() == roots.toSet()
         !contract.maintainedSemanticTypes.empty
         contract.maintainedSemanticTypes.each { semanticType ->
@@ -262,7 +266,7 @@ class KubernetesRenderHostSpec extends Specification {
     def 'the #boundary boundary rejects #label and returns no ledger'() {
         given:
         Files.writeString(checkout.resolve('10-invalid.render.groovy'), '''
-            import io.schelm.targets.pinned.Deployment
+            import io.schelm.manifests.kubernetes.Deployment
         ''' + authored)
         def released = null
 
@@ -290,7 +294,7 @@ class KubernetesRenderHostSpec extends Specification {
         given:
         Files.writeString(checkout.resolve('10-invalid.render.groovy'), '''
             import groovy.transform.CompileStatic
-            import io.schelm.targets.pinned.DeploymentSpec_DSL
+            import io.schelm.manifests.kubernetes.DeploymentSpec_DSL
             @CompileStatic
             class InvalidProjection {
                 static void project(DeploymentSpec_DSL.Builder target) {

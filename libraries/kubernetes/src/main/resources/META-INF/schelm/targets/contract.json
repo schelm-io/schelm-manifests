@@ -8,7 +8,7 @@
     }
   ],
   "selection": {
-    "package": "io.schelm.targets.pinned",
+    "package": "io.schelm.manifests.kubernetes",
     "resources": [
       {
         "name": "Deployment",
@@ -11767,7 +11767,7 @@
   "coreTargetBootstrap": {
     "generator": "schelm-selected-targets-java-v1",
     "generatorSourceSha256": "16762eda6ecea65b564261c3d276d23da005187278c29a4d1fce15148e49b9ef",
-    "selectionSha256": "156aec93b2aea64584100f33008f528128349703c44894bf8388a40723fa44a2",
-    "generatedContractSha256": "8e3d42cb05b56a73234b114455089d2c8f6a4fa04651fe4bf2aaefc0b01d56d1"
+    "selectionSha256": "c021054dc2d36e1c7014569f96fbfd43ccd085b1a0b293c52c07866243f83ff9",
+    "generatedContractSha256": "f74ae91473f2287bb1c8f4dfcc740c75c354c036eb81e3ec37465d996f970129"
   }
 }

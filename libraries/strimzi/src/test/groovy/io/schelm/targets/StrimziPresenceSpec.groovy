@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets
 
-import io.schelm.targets.pinned.KafkaTopic
-import io.schelm.targets.pinned.KafkaTopicSpec
+import io.schelm.manifests.strimzi.KafkaTopic
+import io.schelm.manifests.strimzi.KafkaTopicSpec
 import spock.lang.Specification
 import spock.lang.Unroll
 

@@ -2,13 +2,12 @@
 
 The Manifests product publishes two modules from this repository under one
 version and release lifecycle. Choose the artifacts that own the target roots
-your Application uses. Both keep the existing `io.schelm.targets.pinned` JVM
-package.
+your Application uses. Each artifact owns its JVM package.
 
-| Module | Maven artifact | Maintained roots |
-| --- | --- | --- |
-| [Kubernetes](libraries/kubernetes) | `io.schelm:schelm-manifests-kubernetes` | Deployment, ConfigMap, Service, Ingress, ServiceAccount, Role, RoleBinding |
-| [Strimzi](libraries/strimzi) | `io.schelm:schelm-manifests-strimzi` | KafkaTopic, KafkaUser |
+| Module | Maven artifact | JVM package | Maintained roots |
+| --- | --- | --- | --- |
+| [Kubernetes](libraries/kubernetes) | `io.schelm:schelm-manifests-kubernetes` | `io.schelm.manifests.kubernetes` | Deployment, ConfigMap, Service, Ingress, ServiceAccount, Role, RoleBinding |
+| [Strimzi](libraries/strimzi) | `io.schelm:schelm-manifests-strimzi` | `io.schelm.manifests.strimzi` | KafkaTopic, KafkaUser |
 
 The separate [Java consumer](integration/java-consumer) compiles against the
 finished target JAR and executes original Groovy RenderScripts. The generic
@@ -78,7 +77,7 @@ shows a local projection, nested conditions/loops, Deployment and zero/one/five
 KafkaTopics. Ordinary Klum blocks use the maintained types:
 
 ```groovy
-import io.schelm.targets.pinned.Deployment
+import io.schelm.manifests.kubernetes.Deployment
 Map source = model
 String resourceName = source.name
 render(Deployment) {
@@ -336,8 +335,10 @@ normal checks against the pinned engine publications.
 ./gradlew "-Dmaven.repo.local=$repo" -Pbootstrap :bootstrap:test :bootstrap:bootstrapTargets
 ```
 
-The default bootstrap selection can still reproduce candidate types from the
-existing snapshots. To follow the Ingress workflow from
+The default [Kubernetes selection](bootstrap/kubernetes-selection.json) seeds
+candidate native types. Select [Strimzi](bootstrap/strimzi-selection.json) with
+`-PbootstrapSelection=strimzi-selection.json` to seed CRD types in their own JVM
+package. Each invocation replaces the disposable output. To follow the Ingress workflow from
 [issue #3](https://github.com/schelm-io/schelm-manifests/issues/3), use the
 [core selection](bootstrap/core-targets.json):
 

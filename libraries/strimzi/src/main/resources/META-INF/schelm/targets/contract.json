@@ -18,7 +18,7 @@
     }
   ],
   "selection": {
-    "package": "io.schelm.targets.pinned",
+    "package": "io.schelm.manifests.strimzi",
     "resources": [
       {
         "name": "KafkaTopic",

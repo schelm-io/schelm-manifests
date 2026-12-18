@@ -1,5 +1,5 @@
 {
-  "package": "io.schelm.targets.pinned",
+  "package": "io.schelm.manifests.kubernetes",
   "resources": [
     {
       "name": "Ingress",

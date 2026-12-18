@@ -37,6 +37,6 @@ tasks.register('bootstrapTargets', JavaExec) {
     dependsOn 'classes', bootstrapDefinitions
     classpath = sourceSets.main.runtimeClasspath
     mainClass = application.mainClass
-    args bootstrapDefinitions.get().destinationDir, file(providers.gradleProperty('bootstrapSelection').getOrElse('selection.json')),
+    args bootstrapDefinitions.get().destinationDir, file(providers.gradleProperty('bootstrapSelection').getOrElse('kubernetes-selection.json')),
         rootProject.layout.buildDirectory.dir('bootstrap-targets').get().asFile, files(file('src/main/java'), rootProject.file('tooling/library-metadata/src/main/java')).asPath
 }

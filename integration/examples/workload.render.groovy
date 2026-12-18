@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import io.schelm.targets.pinned.*
+import io.schelm.manifests.kubernetes.*
+import io.schelm.manifests.strimzi.*
 
 // Technical target-layer fixture. Application/Supplier domain design remains upstream of this projection.
 String workloadName = model.name
