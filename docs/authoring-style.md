@@ -290,6 +290,11 @@ through their ordinary dependencies. A local model can also declare a typed
 `ObjectMeta metadata` child and use the same Builder block.
 
 ```groovy
+@DSL
+class MetadataExample {
+    ObjectMeta metadata
+}
+
 MetadataExample.Create.With {
     metadata {
         name 'inventory'

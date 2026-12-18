@@ -174,7 +174,13 @@ class KubernetesRenderHostSpec extends Specification {
             it.name.substring(0, it.name.lastIndexOf('/')).replace('/', '.')
         }.toSet() == contract.packages.toSet()
         contract.selection.resources*.name.toSet() == roots.toSet()
-        contract.selection.resources.every { resource -> jar.getJarEntry(resource.className.replace('.', '/') + '.class') != null }
+        contract.selection.resources.every { resource ->
+            Class<?> rootType = Class.forName(resource.className, false, getClass().classLoader)
+            assert jar.getJarEntry(rootType.name.replace('.', '/') + '.class') != null
+            assert Path.of(rootType.protectionDomain.codeSource.location.toURI()) == artifact
+            assert resource.metadataClassName == ObjectMeta.name
+            rootType.getMethod('getMetadata').returnType.is(ObjectMeta)
+        }
         contract.maintainedSemanticTypes.every { semanticType ->
             jar.getJarEntry(semanticType.className.replace('.', '/') + '.class') != null
         }
