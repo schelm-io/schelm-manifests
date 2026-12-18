@@ -346,6 +346,9 @@ class KubernetesRenderHostSpec extends Specification {
         overlayFailure.message.contains('matchPodLabels')
     }
 
+    @Tag("documentary")
+    @See("https://github.com/schelm-io/schelm-manifests/blob/main/docs/authoring-style.md#match-a-deployments-pod-labels")
+    @Issue("https://github.com/schelm-io/schelm-manifests/issues/4")
     def 'explicit external and native render bodies produce the same Deployment'() {
         given:
         List<String> styles = ['explicit', 'external', 'native']
