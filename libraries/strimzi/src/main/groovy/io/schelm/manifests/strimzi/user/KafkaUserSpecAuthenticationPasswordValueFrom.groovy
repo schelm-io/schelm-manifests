@@ -10,14 +10,13 @@ import io.schelm.targets.*
 class KafkaUserSpecAuthenticationPasswordValueFrom {
     @TargetField(name="secretKeyRef", operation="secretKeyRef", presence="secretKeyRefPresence", schemaPath="/KafkaUser/spec/authentication/password/valueFrom/secretKeyRef (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authentication/properties/password/properties/valueFrom/properties/secretKeyRef)", shape=FieldShape.OBJECT, valueType=KafkaUserSpecAuthenticationPasswordValueFromSecretKeyRef, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore KafkaUserSpecAuthenticationPasswordValueFromSecretKeyRef secretKeyRefSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore PresenceState secretKeyRefPresence = PresenceState.ABSENT
-    KafkaUserSpecAuthenticationPasswordValueFromSecretKeyRef getSecretKeyRef() { secretKeyRefPresence == PresenceState.VALUE ? secretKeyRefSlot : null }
+    PresenceState getSecretKeyRefPresence() { secretKeyRefSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    KafkaUserSpecAuthenticationPasswordValueFromSecretKeyRef getSecretKeyRef() { secretKeyRefSlot }
     @Builder.Method void secretKeyRef(@DelegatesToBuilder(KafkaUserSpecAuthenticationPasswordValueFromSecretKeyRef) Closure<?> body) {
         if (body == null) { nullSecretKeyRef(); return }
         secretKeyRefSlot(body)
-        secretKeyRefPresence = PresenceState.VALUE
     }
     @Builder.Method void nullSecretKeyRef() { throw new IllegalArgumentException("/KafkaUser/spec/authentication/password/valueFrom/secretKeyRef (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authentication/properties/password/properties/valueFrom/properties/secretKeyRef): field is not nullable") }
-    @Builder.Method void omitSecretKeyRef() { secretKeyRefSlot = null; secretKeyRefPresence = PresenceState.ABSENT }
+    @Builder.Method void omitSecretKeyRef() { secretKeyRefSlot = null }
 
 }

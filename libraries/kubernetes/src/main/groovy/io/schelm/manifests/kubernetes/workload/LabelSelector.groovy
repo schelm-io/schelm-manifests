@@ -31,22 +31,20 @@ class LabelSelector {
     @TargetField(name="matchExpressions", operation="matchExpressions", presence="matchExpressionsPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector/properties/matchExpressions", shape=FieldShape.OBJECT_LIST, valueType=LabelSelectorRequirement, nullable=false, required=false, itemOperation="matchExpressionsItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     LabelMatchExpressions matchExpressionsSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState matchExpressionsPresence = PresenceState.ABSENT
+    PresenceState getMatchExpressionsPresence() { matchExpressionsSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
     /** Returns whether the expression list contains any requirements. */
     @Builder.Query
     boolean hasMatchExpressions() {
-        matchExpressionsPresence == PresenceState.VALUE && (matchExpressionsSlot.getElements() as boolean)
+        matchExpressionsSlot != null && (matchExpressionsSlot.getElements() as boolean)
     }
 
-    List<LabelSelectorRequirement> getMatchExpressions() { matchExpressionsPresence == PresenceState.VALUE ? matchExpressionsSlot.elements : null }
+    List<LabelSelectorRequirement> getMatchExpressions() { matchExpressionsSlot?.elements }
     @Builder.Method void matchExpressions(@DelegatesToBuilder(LabelMatchExpressions) Closure<?> body) {
         if (body == null) { nullMatchExpressions(); return }
         matchExpressionsSlot(body)
-        matchExpressionsPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyMatchExpressions() { matchExpressionsSlot = null; matchExpressionsSlot({}); matchExpressionsPresence = PresenceState.VALUE }
+    @Builder.Method void emptyMatchExpressions() { matchExpressionsSlot = null; matchExpressionsSlot({}) }
     @Builder.Method void nullMatchExpressions() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector/properties/matchExpressions: field is not nullable") }
-    @Builder.Method void omitMatchExpressions() { matchExpressionsSlot = null; matchExpressionsPresence = PresenceState.ABSENT }
+    @Builder.Method void omitMatchExpressions() { matchExpressionsSlot = null }
 
 }

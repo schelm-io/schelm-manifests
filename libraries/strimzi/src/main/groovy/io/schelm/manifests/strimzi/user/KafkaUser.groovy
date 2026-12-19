@@ -12,50 +12,46 @@ import io.schelm.targets.*
 class KafkaUser {
     @TargetField(name="apiVersion", operation="apiVersion", presence="apiVersionPresence", schemaPath="/KafkaUser/apiVersion (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/apiVersion)", shape=FieldShape.SCALAR, valueType=String, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore String apiVersionSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore PresenceState apiVersionPresence = PresenceState.ABSENT
-    String getApiVersion() { apiVersionPresence == PresenceState.VALUE ? apiVersionSlot : null }
+    PresenceState getApiVersionPresence() { apiVersionSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getApiVersion() { apiVersionSlot }
     @Builder.Method void apiVersion(String supplied) {
         if (supplied == null) { nullApiVersion(); return }
         apiVersionSlot = supplied
-        apiVersionPresence = PresenceState.VALUE
     }
     @Builder.Method void nullApiVersion() { throw new IllegalArgumentException("/KafkaUser/apiVersion (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/apiVersion): field is not nullable") }
-    @Builder.Method void omitApiVersion() { apiVersionSlot = null; apiVersionPresence = PresenceState.ABSENT }
+    @Builder.Method void omitApiVersion() { apiVersionSlot = null }
 
     @TargetField(name="kind", operation="kind", presence="kindPresence", schemaPath="/KafkaUser/kind (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/kind)", shape=FieldShape.SCALAR, valueType=String, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore String kindSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore PresenceState kindPresence = PresenceState.ABSENT
-    String getKind() { kindPresence == PresenceState.VALUE ? kindSlot : null }
+    PresenceState getKindPresence() { kindSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getKind() { kindSlot }
     @Builder.Method void kind(String supplied) {
         if (supplied == null) { nullKind(); return }
         kindSlot = supplied
-        kindPresence = PresenceState.VALUE
     }
     @Builder.Method void nullKind() { throw new IllegalArgumentException("/KafkaUser/kind (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/kind): field is not nullable") }
-    @Builder.Method void omitKind() { kindSlot = null; kindPresence = PresenceState.ABSENT }
+    @Builder.Method void omitKind() { kindSlot = null }
 
     @TargetField(name="metadata", operation="metadata", presence="metadataPresence", schemaPath="/KafkaUser/metadata (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta)", shape=FieldShape.OBJECT, valueType=ObjectMeta, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore ObjectMeta metadataSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore PresenceState metadataPresence = PresenceState.ABSENT
-    ObjectMeta getMetadata() { metadataPresence == PresenceState.VALUE ? metadataSlot : null }
+    PresenceState getMetadataPresence() { metadataSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    ObjectMeta getMetadata() { metadataSlot }
     @Builder.Method void metadata(@DelegatesToBuilder(ObjectMeta) Closure<?> body) {
         if (body == null) { nullMetadata(); return }
         metadataSlot(body)
-        metadataPresence = PresenceState.VALUE
     }
     @Builder.Method void nullMetadata() { throw new IllegalArgumentException("/KafkaUser/metadata (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta): field is not nullable") }
-    @Builder.Method void omitMetadata() { metadataSlot = null; metadataPresence = PresenceState.ABSENT }
+    @Builder.Method void omitMetadata() { metadataSlot = null }
 
     @TargetField(name="spec", operation="spec", presence="specPresence", schemaPath="/KafkaUser/spec (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec)", shape=FieldShape.OBJECT, valueType=KafkaUserSpec, required=true, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore KafkaUserSpec specSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore PresenceState specPresence = PresenceState.ABSENT
-    KafkaUserSpec getSpec() { specPresence == PresenceState.VALUE ? specSlot : null }
+    PresenceState getSpecPresence() { specSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    KafkaUserSpec getSpec() { specSlot }
     @Builder.Method void spec(@DelegatesToBuilder(KafkaUserSpec) Closure<?> body) {
         if (body == null) { nullSpec(); return }
         specSlot(body)
-        specPresence = PresenceState.VALUE
     }
     @Builder.Method void nullSpec() { throw new IllegalArgumentException("/KafkaUser/spec (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec): field is not nullable") }
-    @Builder.Method void omitSpec() { specSlot = null; specPresence = PresenceState.ABSENT }
+    @Builder.Method void omitSpec() { specSlot = null }
 
 }

@@ -14,60 +14,52 @@ class KafkaTopic {
     @TargetField(name="apiVersion", operation="apiVersion", presence="apiVersionPresence", schemaPath="/KafkaTopic/apiVersion (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/apiVersion)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String apiVersionSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState apiVersionPresence = PresenceState.ABSENT
-    String getApiVersion() { apiVersionPresence == PresenceState.VALUE ? apiVersionSlot : null }
+    PresenceState getApiVersionPresence() { apiVersionSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getApiVersion() { apiVersionSlot }
     @Builder.Method void apiVersion(String supplied) {
         if (supplied == null) { nullApiVersion(); return }
         apiVersionSlot = supplied
-        apiVersionPresence = PresenceState.VALUE
     }
     @Builder.Method void nullApiVersion() { throw new IllegalArgumentException("/KafkaTopic/apiVersion (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/apiVersion): field is not nullable") }
-    @Builder.Method void omitApiVersion() { apiVersionSlot = null; apiVersionPresence = PresenceState.ABSENT }
+    @Builder.Method void omitApiVersion() { apiVersionSlot = null }
 
     /** Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds */
     @TargetField(name="kind", operation="kind", presence="kindPresence", schemaPath="/KafkaTopic/kind (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/kind)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String kindSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState kindPresence = PresenceState.ABSENT
-    String getKind() { kindPresence == PresenceState.VALUE ? kindSlot : null }
+    PresenceState getKindPresence() { kindSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getKind() { kindSlot }
     @Builder.Method void kind(String supplied) {
         if (supplied == null) { nullKind(); return }
         kindSlot = supplied
-        kindPresence = PresenceState.VALUE
     }
     @Builder.Method void nullKind() { throw new IllegalArgumentException("/KafkaTopic/kind (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/kind): field is not nullable") }
-    @Builder.Method void omitKind() { kindSlot = null; kindPresence = PresenceState.ABSENT }
+    @Builder.Method void omitKind() { kindSlot = null }
 
     /** ObjectMeta is metadata that all persisted resources must have, which includes all objects users must create. */
     @TargetField(name="metadata", operation="metadata", presence="metadataPresence", schemaPath="/KafkaTopic/metadata (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta)", shape=FieldShape.OBJECT, valueType=ObjectMeta, nullable=false, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     ObjectMeta metadataSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState metadataPresence = PresenceState.ABSENT
-    ObjectMeta getMetadata() { metadataPresence == PresenceState.VALUE ? metadataSlot : null }
+    PresenceState getMetadataPresence() { metadataSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    ObjectMeta getMetadata() { metadataSlot }
     @Builder.Method void metadata(@DelegatesToBuilder(ObjectMeta) Closure<?> body) {
         if (body == null) { nullMetadata(); return }
         metadataSlot(body)
-        metadataPresence = PresenceState.VALUE
     }
     @Builder.Method void nullMetadata() { throw new IllegalArgumentException("/KafkaTopic/metadata (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta): field is not nullable") }
-    @Builder.Method void omitMetadata() { metadataSlot = null; metadataPresence = PresenceState.ABSENT }
+    @Builder.Method void omitMetadata() { metadataSlot = null }
 
     /** The specification of the topic. */
     @TargetField(name="spec", operation="spec", presence="specPresence", schemaPath="/KafkaTopic/spec (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec)", shape=FieldShape.OBJECT, valueType=KafkaTopicSpec, nullable=false, required=true, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     KafkaTopicSpec specSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState specPresence = PresenceState.ABSENT
-    KafkaTopicSpec getSpec() { specPresence == PresenceState.VALUE ? specSlot : null }
+    PresenceState getSpecPresence() { specSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    KafkaTopicSpec getSpec() { specSlot }
     @Builder.Method void spec(@DelegatesToBuilder(KafkaTopicSpec) Closure<?> body) {
         if (body == null) { nullSpec(); return }
         specSlot(body)
-        specPresence = PresenceState.VALUE
     }
     @Builder.Method void nullSpec() { throw new IllegalArgumentException("/KafkaTopic/spec (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec): field is not nullable") }
-    @Builder.Method void omitSpec() { specSlot = null; specPresence = PresenceState.ABSENT }
+    @Builder.Method void omitSpec() { specSlot = null }
 
 }

@@ -10,26 +10,24 @@ import io.schelm.targets.*
 class KafkaUserSpecAuthenticationPasswordValueFromSecretKeyRef {
     @TargetField(name="name", operation="name", presence="namePresence", schemaPath="/KafkaUser/spec/authentication/password/valueFrom/secretKeyRef/name (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authentication/properties/password/properties/valueFrom/properties/secretKeyRef/properties/name)", shape=FieldShape.SCALAR, valueType=String, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore String nameSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore PresenceState namePresence = PresenceState.ABSENT
-    String getName() { namePresence == PresenceState.VALUE ? nameSlot : null }
+    PresenceState getNamePresence() { nameSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getName() { nameSlot }
     @Builder.Method void name(String supplied) {
         if (supplied == null) { nullName(); return }
         nameSlot = supplied
-        namePresence = PresenceState.VALUE
     }
     @Builder.Method void nullName() { throw new IllegalArgumentException("/KafkaUser/spec/authentication/password/valueFrom/secretKeyRef/name (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authentication/properties/password/properties/valueFrom/properties/secretKeyRef/properties/name): field is not nullable") }
-    @Builder.Method void omitName() { nameSlot = null; namePresence = PresenceState.ABSENT }
+    @Builder.Method void omitName() { nameSlot = null }
 
     @TargetField(name="key", operation="key", presence="keyPresence", schemaPath="/KafkaUser/spec/authentication/password/valueFrom/secretKeyRef/key (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authentication/properties/password/properties/valueFrom/properties/secretKeyRef/properties/key)", shape=FieldShape.SCALAR, valueType=String, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore String keySlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore PresenceState keyPresence = PresenceState.ABSENT
-    String getKey() { keyPresence == PresenceState.VALUE ? keySlot : null }
+    PresenceState getKeyPresence() { keySlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getKey() { keySlot }
     @Builder.Method void key(String supplied) {
         if (supplied == null) { nullKey(); return }
         keySlot = supplied
-        keyPresence = PresenceState.VALUE
     }
     @Builder.Method void nullKey() { throw new IllegalArgumentException("/KafkaUser/spec/authentication/password/valueFrom/secretKeyRef/key (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authentication/properties/password/properties/valueFrom/properties/secretKeyRef/properties/key): field is not nullable") }
-    @Builder.Method void omitKey() { keySlot = null; keyPresence = PresenceState.ABSENT }
+    @Builder.Method void omitKey() { keySlot = null }
 
 }

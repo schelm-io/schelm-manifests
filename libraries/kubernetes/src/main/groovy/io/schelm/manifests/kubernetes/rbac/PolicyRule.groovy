@@ -13,64 +13,56 @@ class PolicyRule {
     @TargetField(name="apiGroups", operation="apiGroups", presence="apiGroupsPresence", schemaPath="/Role/rules/*/apiGroups (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.rbac.v1.PolicyRule/properties/apiGroups)", shape=FieldShape.SCALAR_LIST, valueType=String, nullable=false, required=false, itemOperation="apiGroup")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     PolicyRuleApiGroupsItems apiGroupsSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState apiGroupsPresence = PresenceState.ABSENT
-    List<String> getApiGroups() { apiGroupsPresence == PresenceState.VALUE ? apiGroupsSlot.elements : null }
+    PresenceState getApiGroupsPresence() { apiGroupsSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    List<String> getApiGroups() { apiGroupsSlot?.elements }
     @Builder.Method void apiGroups(@DelegatesToBuilder(PolicyRuleApiGroupsItems) Closure<?> body) {
         if (body == null) { nullApiGroups(); return }
         apiGroupsSlot(body)
-        apiGroupsPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyApiGroups() { apiGroupsSlot = null; apiGroupsSlot({}); apiGroupsPresence = PresenceState.VALUE }
+    @Builder.Method void emptyApiGroups() { apiGroupsSlot = null; apiGroupsSlot({}) }
     @Builder.Method void nullApiGroups() { throw new IllegalArgumentException("/Role/rules/*/apiGroups (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.rbac.v1.PolicyRule/properties/apiGroups): field is not nullable") }
-    @Builder.Method void omitApiGroups() { apiGroupsSlot = null; apiGroupsPresence = PresenceState.ABSENT }
+    @Builder.Method void omitApiGroups() { apiGroupsSlot = null }
 
     /** Resources is a list of resources this rule applies to. '*' represents all resources. */
     @TargetField(name="resources", operation="resources", presence="resourcesPresence", schemaPath="/Role/rules/*/resources (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.rbac.v1.PolicyRule/properties/resources)", shape=FieldShape.SCALAR_LIST, valueType=String, nullable=false, required=false, itemOperation="resource")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     PolicyRuleResourcesItems resourcesSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState resourcesPresence = PresenceState.ABSENT
-    List<String> getResources() { resourcesPresence == PresenceState.VALUE ? resourcesSlot.elements : null }
+    PresenceState getResourcesPresence() { resourcesSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    List<String> getResources() { resourcesSlot?.elements }
     @Builder.Method void resources(@DelegatesToBuilder(PolicyRuleResourcesItems) Closure<?> body) {
         if (body == null) { nullResources(); return }
         resourcesSlot(body)
-        resourcesPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyResources() { resourcesSlot = null; resourcesSlot({}); resourcesPresence = PresenceState.VALUE }
+    @Builder.Method void emptyResources() { resourcesSlot = null; resourcesSlot({}) }
     @Builder.Method void nullResources() { throw new IllegalArgumentException("/Role/rules/*/resources (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.rbac.v1.PolicyRule/properties/resources): field is not nullable") }
-    @Builder.Method void omitResources() { resourcesSlot = null; resourcesPresence = PresenceState.ABSENT }
+    @Builder.Method void omitResources() { resourcesSlot = null }
 
     /** Verbs is a list of Verbs that apply to ALL the ResourceKinds contained in this rule. '*' represents all verbs. */
     @TargetField(name="verbs", operation="verbs", presence="verbsPresence", schemaPath="/Role/rules/*/verbs (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.rbac.v1.PolicyRule/properties/verbs)", shape=FieldShape.SCALAR_LIST, valueType=String, nullable=false, required=true, itemOperation="verb")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     PolicyRuleVerbsItems verbsSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState verbsPresence = PresenceState.ABSENT
-    List<String> getVerbs() { verbsPresence == PresenceState.VALUE ? verbsSlot.elements : null }
+    PresenceState getVerbsPresence() { verbsSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    List<String> getVerbs() { verbsSlot?.elements }
     @Builder.Method void verbs(@DelegatesToBuilder(PolicyRuleVerbsItems) Closure<?> body) {
         if (body == null) { nullVerbs(); return }
         verbsSlot(body)
-        verbsPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyVerbs() { verbsSlot = null; verbsSlot({}); verbsPresence = PresenceState.VALUE }
+    @Builder.Method void emptyVerbs() { verbsSlot = null; verbsSlot({}) }
     @Builder.Method void nullVerbs() { throw new IllegalArgumentException("/Role/rules/*/verbs (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.rbac.v1.PolicyRule/properties/verbs): field is not nullable") }
-    @Builder.Method void omitVerbs() { verbsSlot = null; verbsPresence = PresenceState.ABSENT }
+    @Builder.Method void omitVerbs() { verbsSlot = null }
 
     /** ResourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed. */
     @TargetField(name="resourceNames", operation="resourceNames", presence="resourceNamesPresence", schemaPath="/Role/rules/*/resourceNames (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.rbac.v1.PolicyRule/properties/resourceNames)", shape=FieldShape.SCALAR_LIST, valueType=String, nullable=false, required=false, itemOperation="resourceName")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     PolicyRuleResourceNamesItems resourceNamesSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState resourceNamesPresence = PresenceState.ABSENT
-    List<String> getResourceNames() { resourceNamesPresence == PresenceState.VALUE ? resourceNamesSlot.elements : null }
+    PresenceState getResourceNamesPresence() { resourceNamesSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    List<String> getResourceNames() { resourceNamesSlot?.elements }
     @Builder.Method void resourceNames(@DelegatesToBuilder(PolicyRuleResourceNamesItems) Closure<?> body) {
         if (body == null) { nullResourceNames(); return }
         resourceNamesSlot(body)
-        resourceNamesPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyResourceNames() { resourceNamesSlot = null; resourceNamesSlot({}); resourceNamesPresence = PresenceState.VALUE }
+    @Builder.Method void emptyResourceNames() { resourceNamesSlot = null; resourceNamesSlot({}) }
     @Builder.Method void nullResourceNames() { throw new IllegalArgumentException("/Role/rules/*/resourceNames (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.rbac.v1.PolicyRule/properties/resourceNames): field is not nullable") }
-    @Builder.Method void omitResourceNames() { resourceNamesSlot = null; resourceNamesPresence = PresenceState.ABSENT }
+    @Builder.Method void omitResourceNames() { resourceNamesSlot = null }
 
 }

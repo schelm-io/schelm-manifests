@@ -16,9 +16,8 @@ class ObjectMeta {
     @TargetField(name="name", operation="name", presence="namePresence", schemaPath="/ObjectMeta/name (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta/properties/name)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="nameItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String nameSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState namePresence = PresenceState.ABSENT
-    String getName() { namePresence == PresenceState.VALUE ? nameSlot : null }
+    PresenceState getNamePresence() { nameSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getName() { nameSlot }
     /**
      * Sets the field explicitly, including an empty string.
      * @param supplied non-null field value
@@ -27,20 +26,18 @@ class ObjectMeta {
     @Builder.Method void name(String supplied) {
         if (supplied == null) { nullName(); return }
         nameSlot = supplied
-        namePresence = PresenceState.VALUE
     }
     /** Rejects explicit null for name. */
     @Builder.Method void nullName() { throw new IllegalArgumentException("/ObjectMeta/name (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta/properties/name): field is not nullable") }
     /** Clears the stored value and omits name from output. */
-    @Builder.Method void omitName() { nameSlot = null; namePresence = PresenceState.ABSENT }
+    @Builder.Method void omitName() { nameSlot = null }
 
     /** Namespace defines the space within which each name must be unique. An empty namespace is equivalent to the "default" namespace, but "default" is the canonical representation. Not all objects are required to be scoped to a namespace - the value of this field for those objects will be empty.  Must be a DNS_LABEL. Cannot be updated. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces */
     @TargetField(name="namespace", operation="namespace", presence="namespacePresence", schemaPath="/ObjectMeta/namespace (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta/properties/namespace)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="namespaceItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String namespaceSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState namespacePresence = PresenceState.ABSENT
-    String getNamespace() { namespacePresence == PresenceState.VALUE ? namespaceSlot : null }
+    PresenceState getNamespacePresence() { namespaceSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getNamespace() { namespaceSlot }
     /**
      * Sets the field explicitly, including an empty string.
      * @param supplied non-null field value
@@ -49,12 +46,11 @@ class ObjectMeta {
     @Builder.Method void namespace(String supplied) {
         if (supplied == null) { nullNamespace(); return }
         namespaceSlot = supplied
-        namespacePresence = PresenceState.VALUE
     }
     /** Rejects explicit null for namespace. */
     @Builder.Method void nullNamespace() { throw new IllegalArgumentException("/ObjectMeta/namespace (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta/properties/namespace): field is not nullable") }
     /** Clears the stored value and omits namespace from output. */
-    @Builder.Method void omitNamespace() { namespaceSlot = null; namespacePresence = PresenceState.ABSENT }
+    @Builder.Method void omitNamespace() { namespaceSlot = null }
 
     /** Map of string keys and values that can be used to organize and categorize (scope and select) objects. May match selectors of replication controllers and services. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels */
     @TargetField(name="labels", operation="labels", presence="labelsPresence", schemaPath="/ObjectMeta/labels (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta/properties/labels)", shape=FieldShape.MAP, valueType=String, nullable=false, required=false, itemOperation="labelsItem")

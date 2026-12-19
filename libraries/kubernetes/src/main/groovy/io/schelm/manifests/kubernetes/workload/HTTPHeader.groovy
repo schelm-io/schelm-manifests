@@ -12,30 +12,26 @@ class HTTPHeader {
     @TargetField(name="name", operation="name", presence="namePresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.HTTPHeader/properties/name", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=true, itemOperation="nameItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String nameSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState namePresence = PresenceState.ABSENT
-    String getName() { namePresence == PresenceState.VALUE ? nameSlot : null }
+    PresenceState getNamePresence() { nameSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getName() { nameSlot }
     @Builder.Method void name(String supplied) {
         if (supplied == null) { nullName(); return }
         nameSlot = supplied
-        namePresence = PresenceState.VALUE
     }
     @Builder.Method void nullName() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.HTTPHeader/properties/name: field is not nullable") }
-    @Builder.Method void omitName() { nameSlot = null; namePresence = PresenceState.ABSENT }
+    @Builder.Method void omitName() { nameSlot = null }
 
     /** The header field value */
     @TargetField(name="value", operation="value", presence="valuePresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.HTTPHeader/properties/value", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=true, itemOperation="valueItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String valueSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState valuePresence = PresenceState.ABSENT
-    String getValue() { valuePresence == PresenceState.VALUE ? valueSlot : null }
+    PresenceState getValuePresence() { valueSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getValue() { valueSlot }
     @Builder.Method void value(String supplied) {
         if (supplied == null) { nullValue(); return }
         valueSlot = supplied
-        valuePresence = PresenceState.VALUE
     }
     @Builder.Method void nullValue() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.HTTPHeader/properties/value: field is not nullable") }
-    @Builder.Method void omitValue() { valueSlot = null; valuePresence = PresenceState.ABSENT }
+    @Builder.Method void omitValue() { valueSlot = null }
 
 }

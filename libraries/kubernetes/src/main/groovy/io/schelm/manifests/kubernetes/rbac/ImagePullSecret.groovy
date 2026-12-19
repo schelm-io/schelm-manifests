@@ -13,15 +13,13 @@ class ImagePullSecret {
     @TargetField(name="name", operation="name", presence="namePresence", schemaPath="/ServiceAccount/imagePullSecrets/*/name (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.LocalObjectReference/properties/name)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="nameItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String nameSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState namePresence = PresenceState.ABSENT
-    String getName() { namePresence == PresenceState.VALUE ? nameSlot : null }
+    PresenceState getNamePresence() { nameSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getName() { nameSlot }
     @Builder.Method void name(String supplied) {
         if (supplied == null) { nullName(); return }
         nameSlot = supplied
-        namePresence = PresenceState.VALUE
     }
     @Builder.Method void nullName() { throw new IllegalArgumentException("/ServiceAccount/imagePullSecrets/*/name (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.LocalObjectReference/properties/name): field is not nullable") }
-    @Builder.Method void omitName() { nameSlot = null; namePresence = PresenceState.ABSENT }
+    @Builder.Method void omitName() { nameSlot = null }
 
 }

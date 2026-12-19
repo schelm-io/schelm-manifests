@@ -14,46 +14,40 @@ class ConfigMap {
     @TargetField(name="apiVersion", operation="apiVersion", presence="apiVersionPresence", schemaPath="/ConfigMap/apiVersion (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ConfigMap/properties/apiVersion)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="apiVersionItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String apiVersionSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState apiVersionPresence = PresenceState.ABSENT
-    String getApiVersion() { apiVersionPresence == PresenceState.VALUE ? apiVersionSlot : null }
+    PresenceState getApiVersionPresence() { apiVersionSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getApiVersion() { apiVersionSlot }
     @Builder.Method void apiVersion(String supplied) {
         if (supplied == null) { nullApiVersion(); return }
         apiVersionSlot = supplied
-        apiVersionPresence = PresenceState.VALUE
     }
     @Builder.Method void nullApiVersion() { throw new IllegalArgumentException("/ConfigMap/apiVersion (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ConfigMap/properties/apiVersion): field is not nullable") }
-    @Builder.Method void omitApiVersion() { apiVersionSlot = null; apiVersionPresence = PresenceState.ABSENT }
+    @Builder.Method void omitApiVersion() { apiVersionSlot = null }
 
     /** Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds */
     @TargetField(name="kind", operation="kind", presence="kindPresence", schemaPath="/ConfigMap/kind (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ConfigMap/properties/kind)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="kindItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String kindSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState kindPresence = PresenceState.ABSENT
-    String getKind() { kindPresence == PresenceState.VALUE ? kindSlot : null }
+    PresenceState getKindPresence() { kindSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getKind() { kindSlot }
     @Builder.Method void kind(String supplied) {
         if (supplied == null) { nullKind(); return }
         kindSlot = supplied
-        kindPresence = PresenceState.VALUE
     }
     @Builder.Method void nullKind() { throw new IllegalArgumentException("/ConfigMap/kind (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ConfigMap/properties/kind): field is not nullable") }
-    @Builder.Method void omitKind() { kindSlot = null; kindPresence = PresenceState.ABSENT }
+    @Builder.Method void omitKind() { kindSlot = null }
 
     /** Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata */
     @TargetField(name="metadata", operation="metadata", presence="metadataPresence", schemaPath="/ConfigMap/metadata (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta)", shape=FieldShape.OBJECT, valueType=ObjectMeta, nullable=false, required=false, itemOperation="metadataItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     ObjectMeta metadataSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState metadataPresence = PresenceState.ABSENT
-    ObjectMeta getMetadata() { metadataPresence == PresenceState.VALUE ? metadataSlot : null }
+    PresenceState getMetadataPresence() { metadataSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    ObjectMeta getMetadata() { metadataSlot }
     @Builder.Method void metadata(@DelegatesToBuilder(ObjectMeta) Closure<?> body) {
         if (body == null) { nullMetadata(); return }
         metadataSlot(body)
-        metadataPresence = PresenceState.VALUE
     }
     @Builder.Method void nullMetadata() { throw new IllegalArgumentException("/ConfigMap/metadata (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta): field is not nullable") }
-    @Builder.Method void omitMetadata() { metadataSlot = null; metadataPresence = PresenceState.ABSENT }
+    @Builder.Method void omitMetadata() { metadataSlot = null }
 
     /** Data contains the configuration data. Each key must consist of alphanumeric characters, '-', '_' or '.'. Values with non-UTF-8 byte sequences must use the BinaryData field. The keys stored in Data must not overlap with the keys in the BinaryData field, this is enforced during validation process. */
     @TargetField(name="data", operation="data", presence="dataPresence", schemaPath="/ConfigMap/data (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ConfigMap/properties/data)", shape=FieldShape.MAP, valueType=String, nullable=false, required=false, itemOperation="dataItem")
@@ -76,16 +70,14 @@ class ConfigMap {
     @TargetField(name="immutable", operation="immutable", presence="immutablePresence", schemaPath="/ConfigMap/immutable (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ConfigMap/properties/immutable)", shape=FieldShape.SCALAR, valueType=Boolean, nullable=false, required=false, itemOperation="immutableItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     Boolean immutableSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState immutablePresence = PresenceState.ABSENT
-    Boolean getImmutable() { immutablePresence == PresenceState.VALUE ? immutableSlot : null }
+    PresenceState getImmutablePresence() { immutableSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    Boolean getImmutable() { immutableSlot }
     @Builder.Method void immutable(Boolean supplied) {
         if (supplied == null) { nullImmutable(); return }
         immutableSlot = supplied
-        immutablePresence = PresenceState.VALUE
     }
     @Builder.Method void nullImmutable() { throw new IllegalArgumentException("/ConfigMap/immutable (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ConfigMap/properties/immutable): field is not nullable") }
-    @Builder.Method void omitImmutable() { immutableSlot = null; immutablePresence = PresenceState.ABSENT }
+    @Builder.Method void omitImmutable() { immutableSlot = null }
 
     /** BinaryData contains the binary data. Each key must consist of alphanumeric characters, '-', '_' or '.'. BinaryData can contain byte sequences that are not in the UTF-8 range. The keys stored in BinaryData must not overlap with the ones in the Data field, this is enforced during validation process. Using this field will require 1.10+ apiserver and kubelet. */
     @TargetField(name="binaryData", operation="binaryData", presence="binaryDataPresence", schemaPath="/ConfigMap/binaryData (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ConfigMap/properties/binaryData)", shape=FieldShape.MAP, valueType=String, nullable=false, required=false, itemOperation="binaryDataItem")

@@ -63,11 +63,13 @@ class ObjectMetaSpec extends Specification {
             omitNamespace()
             omitLabels()
         }
-        ObjectMeta empty = ObjectMeta.Create.With { emptyLabels() }
+        ObjectMeta empty = ObjectMeta.Create.With { name ''; emptyLabels() }
 
         expect:
         TargetWire.document(omitted) == [:]
-        TargetWire.document(empty) == [labels: [:]]
+        TargetWire.presence(omitted, 'name') == PresenceState.ABSENT
+        TargetWire.presence(empty, 'name') == PresenceState.VALUE
+        TargetWire.document(empty) == [name: '', labels: [:]]
 
         when:
         ObjectMeta.Create.With { namespace(null) }

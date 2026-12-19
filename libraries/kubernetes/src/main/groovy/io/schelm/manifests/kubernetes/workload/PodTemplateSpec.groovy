@@ -12,36 +12,32 @@ class PodTemplateSpec {
     @TargetField(name="metadata", operation="metadata", presence="metadataPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta", shape=FieldShape.OBJECT, valueType=DeploymentSpecTemplateMetadata, nullable=false, required=false, itemOperation="metadataItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     DeploymentSpecTemplateMetadata metadataSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState metadataPresence = PresenceState.ABSENT
+    PresenceState getMetadataPresence() { metadataSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
     /** Returns a read-only copy of labels, or null when metadata or labels are absent. */
     @Builder.Query
     Map<String, String> podLabels() {
-        metadataPresence == PresenceState.VALUE ? metadataSlot.getLabels() : null
+        metadataSlot?.getLabels()
     }
 
-    DeploymentSpecTemplateMetadata getMetadata() { metadataPresence == PresenceState.VALUE ? metadataSlot : null }
+    DeploymentSpecTemplateMetadata getMetadata() { metadataSlot }
     @Builder.Method void metadata(@DelegatesToBuilder(DeploymentSpecTemplateMetadata) Closure<?> body) {
         if (body == null) { nullMetadata(); return }
         metadataSlot(body)
-        metadataPresence = PresenceState.VALUE
     }
     @Builder.Method void nullMetadata() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: field is not nullable") }
-    @Builder.Method void omitMetadata() { metadataSlot = null; metadataPresence = PresenceState.ABSENT }
+    @Builder.Method void omitMetadata() { metadataSlot = null }
 
     /** Specification of the desired behavior of the pod. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status */
     @TargetField(name="spec", operation="spec", presence="specPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodSpec", shape=FieldShape.OBJECT, valueType=PodSpec, nullable=false, required=false, itemOperation="specItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     PodSpec specSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState specPresence = PresenceState.ABSENT
-    PodSpec getSpec() { specPresence == PresenceState.VALUE ? specSlot : null }
+    PresenceState getSpecPresence() { specSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    PodSpec getSpec() { specSlot }
     @Builder.Method void spec(@DelegatesToBuilder(PodSpec) Closure<?> body) {
         if (body == null) { nullSpec(); return }
         specSlot(body)
-        specPresence = PresenceState.VALUE
     }
     @Builder.Method void nullSpec() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodSpec: field is not nullable") }
-    @Builder.Method void omitSpec() { specSlot = null; specPresence = PresenceState.ABSENT }
+    @Builder.Method void omitSpec() { specSlot = null }
 
 }

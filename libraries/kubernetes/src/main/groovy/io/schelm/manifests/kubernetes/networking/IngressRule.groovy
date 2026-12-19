@@ -13,30 +13,26 @@ class IngressRule {
     @TargetField(name="host", operation="host", presence="hostPresence", schemaPath="/Ingress/spec/rules/*/host (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.IngressRule/properties/host)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="hostItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String hostSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState hostPresence = PresenceState.ABSENT
-    String getHost() { hostPresence == PresenceState.VALUE ? hostSlot : null }
+    PresenceState getHostPresence() { hostSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getHost() { hostSlot }
     @Builder.Method void host(String supplied) {
         if (supplied == null) { nullHost(); return }
         hostSlot = supplied
-        hostPresence = PresenceState.VALUE
     }
     @Builder.Method void nullHost() { throw new IllegalArgumentException("/Ingress/spec/rules/*/host (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.IngressRule/properties/host): field is not nullable") }
-    @Builder.Method void omitHost() { hostSlot = null; hostPresence = PresenceState.ABSENT }
+    @Builder.Method void omitHost() { hostSlot = null }
 
     /** HTTPIngressRuleValue is a list of http selectors pointing to backends. In the example: http://<host>/<path>?<searchpart> -> backend where where parts of the url correspond to RFC 3986, this resource will be used to match against everything after the last '/' and before the first '?' or '#'. */
     @TargetField(name="http", operation="http", presence="httpPresence", schemaPath="/Ingress/spec/rules/*/http (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.HTTPIngressRuleValue)", shape=FieldShape.OBJECT, valueType=IngressHttpRule, nullable=false, required=false, itemOperation="httpItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     IngressHttpRule httpSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState httpPresence = PresenceState.ABSENT
-    IngressHttpRule getHttp() { httpPresence == PresenceState.VALUE ? httpSlot : null }
+    PresenceState getHttpPresence() { httpSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    IngressHttpRule getHttp() { httpSlot }
     @Builder.Method void http(@DelegatesToBuilder(IngressHttpRule) Closure<?> body) {
         if (body == null) { nullHttp(); return }
         httpSlot(body)
-        httpPresence = PresenceState.VALUE
     }
     @Builder.Method void nullHttp() { throw new IllegalArgumentException("/Ingress/spec/rules/*/http (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.HTTPIngressRuleValue): field is not nullable") }
-    @Builder.Method void omitHttp() { httpSlot = null; httpPresence = PresenceState.ABSENT }
+    @Builder.Method void omitHttp() { httpSlot = null }
 
 }

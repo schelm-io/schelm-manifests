@@ -221,7 +221,45 @@ map on metadata and an empty list on a selector, respectively. `dataEntry('empty
 file value on a ConfigMap. An `omit…()` operation removes the corresponding
 key until the Builder supplies another value. An allowed explicit null writes
 a key with a null value. The [presence and copy contract](../README.md#presence-scalars-and-copy)
-describes the state markers and snapshot behavior.
+describes the public getters and snapshot behavior.
+
+For example, copying a completed Container with explicitly empty args replaces
+the destination's args with `[]`. Copying one with absent args removes the key.
+You can then author a fresh list without changing either donor.
+
+```groovy
+def empty = Container.Create.With { name 'app'; args {} }
+def absent = Container.Create.With { name 'app' }
+def copied = Container.Create.With {
+    name 'app'
+    args { argsItem 'old' }
+    copyFrom empty
+}
+def cleared = Container.Create.With { copyFrom copied; copyFrom absent }
+def reauthored = Container.Create.With {
+    copyFrom cleared
+    args { argsItem '--ready' }
+}
+```
+
+The wire documents for `copied`, `cleared`, and `reauthored` contain
+`args: []`, no `args` key, and `args: ['--ready']`, respectively. The
+[PresenceSpec scenario **Container args snapshots preserve empty and absent before re-authoring**](../libraries/kubernetes/src/test/groovy/io/schelm/targets/PresenceSpec.groovy)
+also checks that the donors stay unchanged.
+
+### Keep Presence independent of render success
+
+Use logical Builder operations, or copy a completed Model, to author a field.
+When a nullable payload slot represents every supported state, use an explicit
+null check to derive Presence. An intentionally initialized payload that stays
+logically absent, a direct Map with identical empty storage, or a supported
+whole-field NULL needs an explicit marker.
+
+A Builder callback or composite helper can fail after earlier writes took
+effect. Let ordinary render failures propagate. The CLI reports the failure
+with source context and exits nonzero without publishing a successful result.
+If you deliberately catch and suppress a failure, you are responsible for
+the resulting field values and for completing a valid Model before export.
 
 ### Choose a numeric or named Service port
 
