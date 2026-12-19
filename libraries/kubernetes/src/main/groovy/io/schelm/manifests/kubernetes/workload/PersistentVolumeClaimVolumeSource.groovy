@@ -12,30 +12,26 @@ class PersistentVolumeClaimVolumeSource {
     @TargetField(name="claimName", operation="claimName", presence="claimNamePresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PersistentVolumeClaimVolumeSource/properties/claimName", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=true, itemOperation="claimNameItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String claimNameSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState claimNamePresence = PresenceState.ABSENT
-    String getClaimName() { claimNamePresence == PresenceState.VALUE ? claimNameSlot : null }
+    PresenceState getClaimNamePresence() { claimNameSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getClaimName() { claimNameSlot }
     @Builder.Method void claimName(String supplied) {
         if (supplied == null) { nullClaimName(); return }
         claimNameSlot = supplied
-        claimNamePresence = PresenceState.VALUE
     }
     @Builder.Method void nullClaimName() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PersistentVolumeClaimVolumeSource/properties/claimName: field is not nullable") }
-    @Builder.Method void omitClaimName() { claimNameSlot = null; claimNamePresence = PresenceState.ABSENT }
+    @Builder.Method void omitClaimName() { claimNameSlot = null }
 
     /** readOnly Will force the ReadOnly setting in VolumeMounts. Default false. */
     @TargetField(name="readOnly", operation="readOnly", presence="readOnlyPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PersistentVolumeClaimVolumeSource/properties/readOnly", shape=FieldShape.SCALAR, valueType=Boolean, nullable=false, required=false, itemOperation="readOnlyItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     Boolean readOnlySlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState readOnlyPresence = PresenceState.ABSENT
-    Boolean getReadOnly() { readOnlyPresence == PresenceState.VALUE ? readOnlySlot : null }
+    PresenceState getReadOnlyPresence() { readOnlySlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    Boolean getReadOnly() { readOnlySlot }
     @Builder.Method void readOnly(Boolean supplied) {
         if (supplied == null) { nullReadOnly(); return }
         readOnlySlot = supplied
-        readOnlyPresence = PresenceState.VALUE
     }
     @Builder.Method void nullReadOnly() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PersistentVolumeClaimVolumeSource/properties/readOnly: field is not nullable") }
-    @Builder.Method void omitReadOnly() { readOnlySlot = null; readOnlyPresence = PresenceState.ABSENT }
+    @Builder.Method void omitReadOnly() { readOnlySlot = null }
 
 }

@@ -4,6 +4,7 @@ import io.schelm.manifests.base.metadata.ObjectMeta
 
 import groovy.transform.CompileStatic
 import io.schelm.manifests.kubernetes.configuration.ConfigMap
+import io.schelm.manifests.kubernetes.networking.ServicePort
 import io.schelm.manifests.kubernetes.workload.Container
 import io.schelm.manifests.kubernetes.workload.Deployment
 import io.schelm.manifests.kubernetes.workload.DeploymentSpec
@@ -108,6 +109,98 @@ class PresenceSpec extends Specification {
         !omittedSpec.containsKey('replicas')
         !omittedSpec.containsKey('paused')
         !omittedSpec.template.containsKey('metadata')
+    }
+
+    @Tag("documentary")
+    @See("https://github.com/schelm-io/schelm-manifests/blob/main/docs/authoring-style.md#omit-fields-or-write-explicit-values")
+    @Issue("https://github.com/schelm-io/schelm-manifests/issues/20")
+    def 'Container args snapshots preserve empty and absent before re-authoring'() {
+        given:
+        def empty = Container.Create.With { name 'app'; args {} }
+        def absent = Container.Create.With { name 'app' }
+
+        when:
+        def copied = Container.Create.With {
+            name 'app'
+            args { argsItem 'old' }
+            copyFrom empty
+        }
+        def cleared = Container.Create.With { copyFrom copied; copyFrom absent }
+        def reauthored = Container.Create.With {
+            copyFrom cleared
+            args { argsItem '--ready' }
+        }
+
+        then:
+        TargetWire.presence(copied, 'args') == PresenceState.VALUE
+        TargetWire.document(copied) == [name: 'app', args: []]
+        TargetWire.presence(cleared, 'args') == PresenceState.ABSENT
+        TargetWire.document(cleared) == [name: 'app']
+        TargetWire.document(reauthored) == [name: 'app', args: ['--ready']]
+        TargetWire.document(empty) == [name: 'app', args: []]
+        TargetWire.document(absent) == [name: 'app']
+    }
+
+    def 'reentrant omit clears an existing Container args group'() {
+        given:
+        def container = Container.Create.With {
+            name 'app'
+            args { argsItem 'old' }
+            Container.Builder<?> outer = (Container.Builder<?>) delegate
+            args { outer.omitArgs() }
+        }
+
+        expect:
+        container.args == null
+        TargetWire.presence(container, 'args') == PresenceState.ABSENT
+        TargetWire.document(container) == [name: 'app']
+    }
+
+    def 'caught metadata callback failure leaves a fresh slot absent and retains edits on re-entry'() {
+        given:
+        def first = Deployment.Create.With {
+            try {
+                metadata { name 'transient'; throw new IllegalArgumentException('first callback') }
+                assert false: 'expected callback failure'
+            } catch (IllegalArgumentException failure) {
+                assert failure.message == 'first callback'
+            }
+        }
+        def existing = Deployment.Create.With {
+            metadata { name 'old' }
+            try {
+                metadata { name 'new'; throw new IllegalArgumentException('existing callback') }
+                assert false: 'expected callback failure'
+            } catch (IllegalArgumentException failure) {
+                assert failure.message == 'existing callback'
+            }
+        }
+
+        expect:
+        first.metadata == null
+        TargetWire.presence(first, 'metadata') == PresenceState.ABSENT
+        TargetWire.presence(existing, 'metadata') == PresenceState.VALUE
+        TargetWire.document(existing.metadata) == [name: 'new']
+    }
+
+    def 'Service port zero is present and an absent snapshot replaces it'() {
+        given:
+        def zero = ServicePort.Create.With { port 80; omitPort(); port 0 }
+        def absent = ServicePort.Create.With {}
+        def copied = ServicePort.Create.With { copyFrom zero; copyFrom absent }
+
+        expect:
+        TargetWire.presence(zero, 'port') == PresenceState.VALUE
+        TargetWire.document(zero) == [port: 0]
+        TargetWire.presence(copied, 'port') == PresenceState.ABSENT
+        TargetWire.presence(absent, 'port') == PresenceState.ABSENT
+
+        when:
+        TargetWire.document(copied)
+
+        then:
+        def failure = thrown(IllegalArgumentException)
+        failure.message.contains('/port: required field is absent')
     }
 
     def 'ConfigMap keeps a deliberately empty file'() {
@@ -481,6 +574,7 @@ class PresenceSpec extends Specification {
 
         where:
         label                 | action                                                   | path
+        'Service port'         | { ServicePort.Create.With { nullPort() } }                   | '/Service/spec/ports/*/port'
         'Deployment metadata' | { Deployment.Create.With { metadata(null) } }            | '/Deployment/metadata'
         'Deployment replicas' | { DeploymentSpec.Create.With { nullReplicas() } }         | '/Deployment/spec/replicas'
         'Deployment history'  | { DeploymentSpec.Create.With { nullRevisionHistoryLimit() } } | '/Deployment/spec/revisionHistoryLimit'

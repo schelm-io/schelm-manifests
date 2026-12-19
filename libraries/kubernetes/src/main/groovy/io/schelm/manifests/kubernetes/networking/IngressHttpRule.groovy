@@ -13,16 +13,14 @@ class IngressHttpRule {
     @TargetField(name="paths", operation="paths", presence="pathsPresence", schemaPath="/Ingress/spec/rules/*/http/paths (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.HTTPIngressRuleValue/properties/paths)", shape=FieldShape.OBJECT_LIST, valueType=IngressPath, nullable=false, required=true, itemOperation="path")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     IngressPaths pathsSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState pathsPresence = PresenceState.ABSENT
-    List<IngressPath> getPaths() { pathsPresence == PresenceState.VALUE ? pathsSlot.elements : null }
+    PresenceState getPathsPresence() { pathsSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    List<IngressPath> getPaths() { pathsSlot?.elements }
     @Builder.Method void paths(@DelegatesToBuilder(IngressPaths) Closure<?> body) {
         if (body == null) { nullPaths(); return }
         pathsSlot(body)
-        pathsPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyPaths() { pathsSlot = null; pathsSlot({}); pathsPresence = PresenceState.VALUE }
+    @Builder.Method void emptyPaths() { pathsSlot = null; pathsSlot({}) }
     @Builder.Method void nullPaths() { throw new IllegalArgumentException("/Ingress/spec/rules/*/http/paths (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.HTTPIngressRuleValue/properties/paths): field is not nullable") }
-    @Builder.Method void omitPaths() { pathsSlot = null; pathsPresence = PresenceState.ABSENT }
+    @Builder.Method void omitPaths() { pathsSlot = null }
 
 }

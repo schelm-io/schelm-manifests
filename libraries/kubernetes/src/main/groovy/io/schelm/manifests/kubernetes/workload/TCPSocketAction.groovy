@@ -12,32 +12,29 @@ class TCPSocketAction {
     @TargetField(name="port", operation="port", presence="portPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.util.intstr.IntOrString", shape=FieldShape.SCALAR, valueType=IntOrString, nullable=false, required=true, itemOperation="portItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     IntOrString portSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState portPresence = PresenceState.ABSENT
-    IntOrString getPort() { portPresence == PresenceState.VALUE ? portSlot : null }
+    PresenceState getPortPresence() { portSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    IntOrString getPort() { portSlot }
     @Builder.Method @Struct.Ignore void port(IntOrString supplied) {
         if (supplied == null) { nullPort(); return }
-        portSlot = supplied; portPresence = PresenceState.VALUE
+        portSlot = supplied
     }
     @Builder.Method @Struct.Ignore void port(Integer supplied) { if (supplied == null) { nullPort(); return }; port(IntOrString.of(supplied)) }
     @Builder.Method @Struct.Ignore void port(Number supplied) { if (supplied == null) { nullPort(); return }; port(IntOrString.of(supplied)) }
     @Builder.Method @Struct.Ignore void port(String supplied) { if (supplied == null) { nullPort(); return }; port(IntOrString.of(supplied)) }
     @Builder.Method void nullPort() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.util.intstr.IntOrString: field is not nullable") }
-    @Builder.Method void omitPort() { portSlot = null; portPresence = PresenceState.ABSENT }
+    @Builder.Method void omitPort() { portSlot = null }
 
     /** Optional: Host name to connect to, defaults to the pod IP. */
     @TargetField(name="host", operation="host", presence="hostPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.TCPSocketAction/properties/host", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="hostItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String hostSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState hostPresence = PresenceState.ABSENT
-    String getHost() { hostPresence == PresenceState.VALUE ? hostSlot : null }
+    PresenceState getHostPresence() { hostSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getHost() { hostSlot }
     @Builder.Method void host(String supplied) {
         if (supplied == null) { nullHost(); return }
         hostSlot = supplied
-        hostPresence = PresenceState.VALUE
     }
     @Builder.Method void nullHost() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.TCPSocketAction/properties/host: field is not nullable") }
-    @Builder.Method void omitHost() { hostSlot = null; hostPresence = PresenceState.ABSENT }
+    @Builder.Method void omitHost() { hostSlot = null }
 
 }

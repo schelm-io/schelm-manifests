@@ -12,15 +12,13 @@ class EnvVarSource {
     @TargetField(name="secretKeyRef", operation="secretKeyRef", presence="secretKeyRefPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.SecretKeySelector", shape=FieldShape.OBJECT, valueType=SecretKeySelector, nullable=false, required=false, itemOperation="secretKeyRefItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     SecretKeySelector secretKeyRefSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState secretKeyRefPresence = PresenceState.ABSENT
-    SecretKeySelector getSecretKeyRef() { secretKeyRefPresence == PresenceState.VALUE ? secretKeyRefSlot : null }
+    PresenceState getSecretKeyRefPresence() { secretKeyRefSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    SecretKeySelector getSecretKeyRef() { secretKeyRefSlot }
     @Builder.Method void secretKeyRef(@DelegatesToBuilder(SecretKeySelector) Closure<?> body) {
         if (body == null) { nullSecretKeyRef(); return }
         secretKeyRefSlot(body)
-        secretKeyRefPresence = PresenceState.VALUE
     }
     @Builder.Method void nullSecretKeyRef() { throw new IllegalArgumentException("/Deployment/spec/template/spec/containers/*/env/*/valueFrom/secretKeyRef (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.SecretKeySelector): field is not nullable") }
-    @Builder.Method void omitSecretKeyRef() { secretKeyRefSlot = null; secretKeyRefPresence = PresenceState.ABSENT }
+    @Builder.Method void omitSecretKeyRef() { secretKeyRefSlot = null }
 
 }

@@ -10,39 +10,36 @@ import io.schelm.targets.*
 class KafkaUserSpecAuthorizationAclsItem {
     @TargetField(name="resource", operation="resource", presence="resourcePresence", schemaPath="/KafkaUser/spec/authorization/acls/*/resource (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authorization/properties/acls/items/properties/resource)", shape=FieldShape.OBJECT, valueType=KafkaUserSpecAuthorizationAclsItemResource, required=true, itemOperation="operation")
     @Field(FieldType.PROTECTED) @Struct.Ignore KafkaUserSpecAuthorizationAclsItemResource resourceSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore PresenceState resourcePresence = PresenceState.ABSENT
-    KafkaUserSpecAuthorizationAclsItemResource getResource() { resourcePresence == PresenceState.VALUE ? resourceSlot : null }
+    PresenceState getResourcePresence() { resourceSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    KafkaUserSpecAuthorizationAclsItemResource getResource() { resourceSlot }
     @Builder.Method void resource(@DelegatesToBuilder(KafkaUserSpecAuthorizationAclsItemResource) Closure<?> body) {
         if (body == null) { nullResource(); return }
         resourceSlot(body)
-        resourcePresence = PresenceState.VALUE
     }
     @Builder.Method void nullResource() { throw new IllegalArgumentException("/KafkaUser/spec/authorization/acls/*/resource (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authorization/properties/acls/items/properties/resource): field is not nullable") }
-    @Builder.Method void omitResource() { resourceSlot = null; resourcePresence = PresenceState.ABSENT }
+    @Builder.Method void omitResource() { resourceSlot = null }
 
     @TargetField(name="operations", operation="operations", presence="operationsPresence", schemaPath="/KafkaUser/spec/authorization/acls/*/operations (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authorization/properties/acls/items/properties/operations)", shape=FieldShape.SCALAR_LIST, valueType=KafkaUserAclOperation, required=true, itemOperation="operation")
     @Field(FieldType.PROTECTED) @Struct.Ignore KafkaUserSpecAuthorizationAclsItemOperationsItems operationsSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore PresenceState operationsPresence = PresenceState.ABSENT
-    List<KafkaUserAclOperation> getOperations() { operationsPresence == PresenceState.VALUE ? operationsSlot.elements : null }
+    PresenceState getOperationsPresence() { operationsSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    List<KafkaUserAclOperation> getOperations() { operationsSlot?.elements }
     @Builder.Method void operations(@DelegatesToBuilder(KafkaUserSpecAuthorizationAclsItemOperationsItems) Closure<?> body) {
         if (body == null) { nullOperations(); return }
         operationsSlot(body)
-        operationsPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyOperations() { operationsSlot = null; operationsSlot({}); operationsPresence = PresenceState.VALUE }
+    @Builder.Method void emptyOperations() { operationsSlot = null; operationsSlot({}) }
     @Builder.Method void nullOperations() { throw new IllegalArgumentException("/KafkaUser/spec/authorization/acls/*/operations (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authorization/properties/acls/items/properties/operations): field is not nullable") }
-    @Builder.Method void omitOperations() { operationsSlot = null; operationsPresence = PresenceState.ABSENT }
+    @Builder.Method void omitOperations() { operationsSlot = null }
 
     @TargetField(name="host", operation="host", presence="hostPresence", schemaPath="/KafkaUser/spec/authorization/acls/*/host (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authorization/properties/acls/items/properties/host)", shape=FieldShape.SCALAR, valueType=String, required=false, itemOperation="operation")
     @Field(FieldType.PROTECTED) @Struct.Ignore String hostSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore PresenceState hostPresence = PresenceState.ABSENT
-    String getHost() { hostPresence == PresenceState.VALUE ? hostSlot : null }
+    PresenceState getHostPresence() { hostSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getHost() { hostSlot }
     @Builder.Method void host(String supplied) {
         if (supplied == null) { nullHost(); return }
         hostSlot = supplied
-        hostPresence = PresenceState.VALUE
     }
     @Builder.Method void nullHost() { throw new IllegalArgumentException("/KafkaUser/spec/authorization/acls/*/host (kafkauser-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/authorization/properties/acls/items/properties/host): field is not nullable") }
-    @Builder.Method void omitHost() { hostSlot = null; hostPresence = PresenceState.ABSENT }
+    @Builder.Method void omitHost() { hostSlot = null }
 
 }

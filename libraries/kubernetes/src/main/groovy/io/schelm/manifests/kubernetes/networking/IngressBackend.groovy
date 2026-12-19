@@ -13,15 +13,13 @@ class IngressBackend {
     @TargetField(name="service", operation="service", presence="servicePresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.IngressServiceBackend", shape=FieldShape.OBJECT, valueType=IngressServiceBackend, nullable=false, required=false, itemOperation="serviceItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     IngressServiceBackend serviceSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState servicePresence = PresenceState.ABSENT
-    IngressServiceBackend getService() { servicePresence == PresenceState.VALUE ? serviceSlot : null }
+    PresenceState getServicePresence() { serviceSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    IngressServiceBackend getService() { serviceSlot }
     @Builder.Method void service(@DelegatesToBuilder(IngressServiceBackend) Closure<?> body) {
         if (body == null) { nullService(); return }
         serviceSlot(body)
-        servicePresence = PresenceState.VALUE
     }
     @Builder.Method void nullService() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.IngressServiceBackend: field is not nullable") }
-    @Builder.Method void omitService() { serviceSlot = null; servicePresence = PresenceState.ABSENT }
+    @Builder.Method void omitService() { serviceSlot = null }
 
 }

@@ -12,32 +12,28 @@ class PodAntiAffinity {
     @TargetField(name="requiredDuringSchedulingIgnoredDuringExecution", operation="requiredDuringSchedulingIgnoredDuringExecution", presence="requiredDuringSchedulingIgnoredDuringExecutionPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodAntiAffinity/properties/requiredDuringSchedulingIgnoredDuringExecution", shape=FieldShape.OBJECT_LIST, valueType=PodAffinityTerm, nullable=false, required=false, itemOperation="requiredDuringSchedulingIgnoredDuringExecutionItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     RequiredPodAffinityTerms requiredDuringSchedulingIgnoredDuringExecutionSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState requiredDuringSchedulingIgnoredDuringExecutionPresence = PresenceState.ABSENT
-    List<PodAffinityTerm> getRequiredDuringSchedulingIgnoredDuringExecution() { requiredDuringSchedulingIgnoredDuringExecutionPresence == PresenceState.VALUE ? requiredDuringSchedulingIgnoredDuringExecutionSlot.elements : null }
+    PresenceState getRequiredDuringSchedulingIgnoredDuringExecutionPresence() { requiredDuringSchedulingIgnoredDuringExecutionSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    List<PodAffinityTerm> getRequiredDuringSchedulingIgnoredDuringExecution() { requiredDuringSchedulingIgnoredDuringExecutionSlot?.elements }
     @Builder.Method void requiredDuringSchedulingIgnoredDuringExecution(@DelegatesToBuilder(RequiredPodAffinityTerms) Closure<?> body) {
         if (body == null) { nullRequiredDuringSchedulingIgnoredDuringExecution(); return }
         requiredDuringSchedulingIgnoredDuringExecutionSlot(body)
-        requiredDuringSchedulingIgnoredDuringExecutionPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyRequiredDuringSchedulingIgnoredDuringExecution() { requiredDuringSchedulingIgnoredDuringExecutionSlot = null; requiredDuringSchedulingIgnoredDuringExecutionSlot({}); requiredDuringSchedulingIgnoredDuringExecutionPresence = PresenceState.VALUE }
+    @Builder.Method void emptyRequiredDuringSchedulingIgnoredDuringExecution() { requiredDuringSchedulingIgnoredDuringExecutionSlot = null; requiredDuringSchedulingIgnoredDuringExecutionSlot({}) }
     @Builder.Method void nullRequiredDuringSchedulingIgnoredDuringExecution() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodAntiAffinity/properties/requiredDuringSchedulingIgnoredDuringExecution: field is not nullable") }
-    @Builder.Method void omitRequiredDuringSchedulingIgnoredDuringExecution() { requiredDuringSchedulingIgnoredDuringExecutionSlot = null; requiredDuringSchedulingIgnoredDuringExecutionPresence = PresenceState.ABSENT }
+    @Builder.Method void omitRequiredDuringSchedulingIgnoredDuringExecution() { requiredDuringSchedulingIgnoredDuringExecutionSlot = null }
 
     /** The scheduler will prefer to schedule pods to nodes that satisfy the anti-affinity expressions specified by this field, but it may choose a node that violates one or more of the expressions. The node that is most preferred is the one with the greatest sum of weights, i.e. for each node that meets all of the scheduling requirements (resource request, requiredDuringScheduling anti-affinity expressions, etc.), compute a sum by iterating through the elements of this field and subtracting "weight" from the sum if the node has pods which matches the corresponding podAffinityTerm; the node(s) with the highest sum are the most preferred. */
     @TargetField(name="preferredDuringSchedulingIgnoredDuringExecution", operation="preferredDuringSchedulingIgnoredDuringExecution", presence="preferredDuringSchedulingIgnoredDuringExecutionPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodAntiAffinity/properties/preferredDuringSchedulingIgnoredDuringExecution", shape=FieldShape.OBJECT_LIST, valueType=WeightedPodAffinityTerm, nullable=false, required=false, itemOperation="preferredDuringSchedulingIgnoredDuringExecutionItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     WeightedPodAffinityTerms preferredDuringSchedulingIgnoredDuringExecutionSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState preferredDuringSchedulingIgnoredDuringExecutionPresence = PresenceState.ABSENT
-    List<WeightedPodAffinityTerm> getPreferredDuringSchedulingIgnoredDuringExecution() { preferredDuringSchedulingIgnoredDuringExecutionPresence == PresenceState.VALUE ? preferredDuringSchedulingIgnoredDuringExecutionSlot.elements : null }
+    PresenceState getPreferredDuringSchedulingIgnoredDuringExecutionPresence() { preferredDuringSchedulingIgnoredDuringExecutionSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    List<WeightedPodAffinityTerm> getPreferredDuringSchedulingIgnoredDuringExecution() { preferredDuringSchedulingIgnoredDuringExecutionSlot?.elements }
     @Builder.Method void preferredDuringSchedulingIgnoredDuringExecution(@DelegatesToBuilder(WeightedPodAffinityTerms) Closure<?> body) {
         if (body == null) { nullPreferredDuringSchedulingIgnoredDuringExecution(); return }
         preferredDuringSchedulingIgnoredDuringExecutionSlot(body)
-        preferredDuringSchedulingIgnoredDuringExecutionPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyPreferredDuringSchedulingIgnoredDuringExecution() { preferredDuringSchedulingIgnoredDuringExecutionSlot = null; preferredDuringSchedulingIgnoredDuringExecutionSlot({}); preferredDuringSchedulingIgnoredDuringExecutionPresence = PresenceState.VALUE }
+    @Builder.Method void emptyPreferredDuringSchedulingIgnoredDuringExecution() { preferredDuringSchedulingIgnoredDuringExecutionSlot = null; preferredDuringSchedulingIgnoredDuringExecutionSlot({}) }
     @Builder.Method void nullPreferredDuringSchedulingIgnoredDuringExecution() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodAntiAffinity/properties/preferredDuringSchedulingIgnoredDuringExecution: field is not nullable") }
-    @Builder.Method void omitPreferredDuringSchedulingIgnoredDuringExecution() { preferredDuringSchedulingIgnoredDuringExecutionSlot = null; preferredDuringSchedulingIgnoredDuringExecutionPresence = PresenceState.ABSENT }
+    @Builder.Method void omitPreferredDuringSchedulingIgnoredDuringExecution() { preferredDuringSchedulingIgnoredDuringExecutionSlot = null }
 
 }

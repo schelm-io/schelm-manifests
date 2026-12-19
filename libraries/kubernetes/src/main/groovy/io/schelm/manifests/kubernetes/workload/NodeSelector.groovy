@@ -12,16 +12,14 @@ class NodeSelector {
     @TargetField(name="nodeSelectorTerms", operation="nodeSelectorTerms", presence="nodeSelectorTermsPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.NodeSelector/properties/nodeSelectorTerms", shape=FieldShape.OBJECT_LIST, valueType=NodeSelectorTerm, nullable=false, required=true, itemOperation="nodeSelectorTermsItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     NodeSelectorTerms nodeSelectorTermsSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState nodeSelectorTermsPresence = PresenceState.ABSENT
-    List<NodeSelectorTerm> getNodeSelectorTerms() { nodeSelectorTermsPresence == PresenceState.VALUE ? nodeSelectorTermsSlot.elements : null }
+    PresenceState getNodeSelectorTermsPresence() { nodeSelectorTermsSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    List<NodeSelectorTerm> getNodeSelectorTerms() { nodeSelectorTermsSlot?.elements }
     @Builder.Method void nodeSelectorTerms(@DelegatesToBuilder(NodeSelectorTerms) Closure<?> body) {
         if (body == null) { nullNodeSelectorTerms(); return }
         nodeSelectorTermsSlot(body)
-        nodeSelectorTermsPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyNodeSelectorTerms() { nodeSelectorTermsSlot = null; nodeSelectorTermsSlot({}); nodeSelectorTermsPresence = PresenceState.VALUE }
+    @Builder.Method void emptyNodeSelectorTerms() { nodeSelectorTermsSlot = null; nodeSelectorTermsSlot({}) }
     @Builder.Method void nullNodeSelectorTerms() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.NodeSelector/properties/nodeSelectorTerms: field is not nullable") }
-    @Builder.Method void omitNodeSelectorTerms() { nodeSelectorTermsSlot = null; nodeSelectorTermsPresence = PresenceState.ABSENT }
+    @Builder.Method void omitNodeSelectorTerms() { nodeSelectorTermsSlot = null }
 
 }

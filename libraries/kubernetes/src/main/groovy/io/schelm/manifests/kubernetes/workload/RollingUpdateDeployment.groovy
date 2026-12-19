@@ -12,34 +12,32 @@ class RollingUpdateDeployment {
     @TargetField(name="maxSurge", operation="maxSurge", presence="maxSurgePresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.util.intstr.IntOrString", shape=FieldShape.SCALAR, valueType=IntOrString, nullable=false, required=false, itemOperation="maxSurgeItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     IntOrString maxSurgeSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState maxSurgePresence = PresenceState.ABSENT
-    IntOrString getMaxSurge() { maxSurgePresence == PresenceState.VALUE ? maxSurgeSlot : null }
+    PresenceState getMaxSurgePresence() { maxSurgeSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    IntOrString getMaxSurge() { maxSurgeSlot }
     @Builder.Method @Struct.Ignore void maxSurge(IntOrString supplied) {
         if (supplied == null) { nullMaxSurge(); return }
-        maxSurgeSlot = supplied; maxSurgePresence = PresenceState.VALUE
+        maxSurgeSlot = supplied
     }
     @Builder.Method @Struct.Ignore void maxSurge(Integer supplied) { if (supplied == null) { nullMaxSurge(); return }; maxSurge(IntOrString.of(supplied)) }
     @Builder.Method @Struct.Ignore void maxSurge(Number supplied) { if (supplied == null) { nullMaxSurge(); return }; maxSurge(IntOrString.of(supplied)) }
     @Builder.Method @Struct.Ignore void maxSurge(String supplied) { if (supplied == null) { nullMaxSurge(); return }; maxSurge(IntOrString.of(supplied)) }
     @Builder.Method void nullMaxSurge() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.util.intstr.IntOrString: field is not nullable") }
-    @Builder.Method void omitMaxSurge() { maxSurgeSlot = null; maxSurgePresence = PresenceState.ABSENT }
+    @Builder.Method void omitMaxSurge() { maxSurgeSlot = null }
 
     /** The maximum number of pods that can be unavailable during the update. Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%). Absolute number is calculated from percentage by rounding down. This can not be 0 if MaxSurge is 0. Defaults to 25%. Example: when this is set to 30%, the old ReplicaSet can be scaled down to 70% of desired pods immediately when the rolling update starts. Once new pods are ready, old ReplicaSet can be scaled down further, followed by scaling up the new ReplicaSet, ensuring that the total number of pods available at all times during the update is at least 70% of desired pods. */
     @TargetField(name="maxUnavailable", operation="maxUnavailable", presence="maxUnavailablePresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.util.intstr.IntOrString", shape=FieldShape.SCALAR, valueType=IntOrString, nullable=false, required=false, itemOperation="maxUnavailableItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     IntOrString maxUnavailableSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState maxUnavailablePresence = PresenceState.ABSENT
-    IntOrString getMaxUnavailable() { maxUnavailablePresence == PresenceState.VALUE ? maxUnavailableSlot : null }
+    PresenceState getMaxUnavailablePresence() { maxUnavailableSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    IntOrString getMaxUnavailable() { maxUnavailableSlot }
     @Builder.Method @Struct.Ignore void maxUnavailable(IntOrString supplied) {
         if (supplied == null) { nullMaxUnavailable(); return }
-        maxUnavailableSlot = supplied; maxUnavailablePresence = PresenceState.VALUE
+        maxUnavailableSlot = supplied
     }
     @Builder.Method @Struct.Ignore void maxUnavailable(Integer supplied) { if (supplied == null) { nullMaxUnavailable(); return }; maxUnavailable(IntOrString.of(supplied)) }
     @Builder.Method @Struct.Ignore void maxUnavailable(Number supplied) { if (supplied == null) { nullMaxUnavailable(); return }; maxUnavailable(IntOrString.of(supplied)) }
     @Builder.Method @Struct.Ignore void maxUnavailable(String supplied) { if (supplied == null) { nullMaxUnavailable(); return }; maxUnavailable(IntOrString.of(supplied)) }
     @Builder.Method void nullMaxUnavailable() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.util.intstr.IntOrString: field is not nullable") }
-    @Builder.Method void omitMaxUnavailable() { maxUnavailableSlot = null; maxUnavailablePresence = PresenceState.ABSENT }
+    @Builder.Method void omitMaxUnavailable() { maxUnavailableSlot = null }
 
 }

@@ -12,16 +12,14 @@ class ExecAction {
     @TargetField(name="command", operation="command", presence="commandPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ExecAction/properties/command", shape=FieldShape.SCALAR_LIST, valueType=String, nullable=false, required=false, itemOperation="commandItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     ExecCommand commandSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState commandPresence = PresenceState.ABSENT
-    List<String> getCommand() { commandPresence == PresenceState.VALUE ? commandSlot.elements : null }
+    PresenceState getCommandPresence() { commandSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    List<String> getCommand() { commandSlot?.elements }
     @Builder.Method void command(@DelegatesToBuilder(ExecCommand) Closure<?> body) {
         if (body == null) { nullCommand(); return }
         commandSlot(body)
-        commandPresence = PresenceState.VALUE
     }
-    @Builder.Method void emptyCommand() { commandSlot = null; commandSlot({}); commandPresence = PresenceState.VALUE }
+    @Builder.Method void emptyCommand() { commandSlot = null; commandSlot({}) }
     @Builder.Method void nullCommand() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.ExecAction/properties/command: field is not nullable") }
-    @Builder.Method void omitCommand() { commandSlot = null; commandPresence = PresenceState.ABSENT }
+    @Builder.Method void omitCommand() { commandSlot = null }
 
 }

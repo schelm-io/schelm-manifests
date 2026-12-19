@@ -13,31 +13,27 @@ class ServiceBackendPort {
     @TargetField(name="name", operation="name", presence="namePresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.ServiceBackendPort/properties/name", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="nameItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String nameSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState namePresence = PresenceState.ABSENT
-    String getName() { namePresence == PresenceState.VALUE ? nameSlot : null }
+    PresenceState getNamePresence() { nameSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getName() { nameSlot }
     @Builder.Method void name(String supplied) {
         if (supplied == null) { nullName(); return }
         nameSlot = supplied
-        namePresence = PresenceState.VALUE
     }
     @Builder.Method void nullName() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.ServiceBackendPort/properties/name: field is not nullable") }
-    @Builder.Method void omitName() { nameSlot = null; namePresence = PresenceState.ABSENT }
+    @Builder.Method void omitName() { nameSlot = null }
 
     /** number is the numerical port number (e.g. 80) on the Service. This is a mutually exclusive setting with "Name". */
     @TargetField(name="number", operation="number", presence="numberPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.ServiceBackendPort/properties/number", shape=FieldShape.SCALAR, valueType=Integer, nullable=false, required=false, itemOperation="numberItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     Integer numberSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState numberPresence = PresenceState.ABSENT
-    Integer getNumber() { numberPresence == PresenceState.VALUE ? numberSlot : null }
+    PresenceState getNumberPresence() { numberSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    Integer getNumber() { numberSlot }
     @Builder.Method void number(Integer supplied) {
         if (supplied == null) { nullNumber(); return }
         numberSlot = TargetValues.int32(supplied, "kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.ServiceBackendPort/properties/number")
-        numberPresence = PresenceState.VALUE
     }
     @Builder.Method void number(Number supplied) { if (supplied == null) { nullNumber(); return }; number(TargetValues.int32(supplied, "kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.ServiceBackendPort/properties/number")) }
     @Builder.Method void nullNumber() { throw new IllegalArgumentException("kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.networking.v1.ServiceBackendPort/properties/number: field is not nullable") }
-    @Builder.Method void omitNumber() { numberSlot = null; numberPresence = PresenceState.ABSENT }
+    @Builder.Method void omitNumber() { numberSlot = null }
 
 }

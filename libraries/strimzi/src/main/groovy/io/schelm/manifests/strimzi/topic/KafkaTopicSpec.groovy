@@ -12,48 +12,42 @@ class KafkaTopicSpec {
     @TargetField(name="topicName", operation="topicName", presence="topicNamePresence", schemaPath="/KafkaTopic/spec/topicName (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/topicName)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String topicNameSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState topicNamePresence = PresenceState.ABSENT
-    String getTopicName() { topicNamePresence == PresenceState.VALUE ? topicNameSlot : null }
+    PresenceState getTopicNamePresence() { topicNameSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    String getTopicName() { topicNameSlot }
     @Builder.Method void topicName(String supplied) {
         if (supplied == null) { nullTopicName(); return }
         topicNameSlot = supplied
-        topicNamePresence = PresenceState.VALUE
     }
     @Builder.Method void nullTopicName() { throw new IllegalArgumentException("/KafkaTopic/spec/topicName (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/topicName): field is not nullable") }
-    @Builder.Method void omitTopicName() { topicNameSlot = null; topicNamePresence = PresenceState.ABSENT }
+    @Builder.Method void omitTopicName() { topicNameSlot = null }
 
     /** The number of partitions the topic should have. This cannot be decreased after topic creation. It can be increased after topic creation, but it is important to understand the consequences that has, especially for topics with semantic partitioning. When absent this will default to the broker configuration for `num.partitions`. */
     @TargetField(name="partitions", operation="partitions", presence="partitionsPresence", schemaPath="/KafkaTopic/spec/partitions (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/partitions)", shape=FieldShape.SCALAR, valueType=BigInteger, nullable=false, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     BigInteger partitionsSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState partitionsPresence = PresenceState.ABSENT
-    BigInteger getPartitions() { partitionsPresence == PresenceState.VALUE ? partitionsSlot : null }
+    PresenceState getPartitionsPresence() { partitionsSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    BigInteger getPartitions() { partitionsSlot }
     @Builder.Method void partitions(BigInteger supplied) {
         if (supplied == null) { nullPartitions(); return }
         partitionsSlot = TargetValues.integer(supplied, "/KafkaTopic/spec/partitions (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/partitions)")
-        partitionsPresence = PresenceState.VALUE
     }
     @Builder.Method void partitions(Number supplied) { if (supplied == null) { nullPartitions(); return }; partitions(TargetValues.integer(supplied, "/KafkaTopic/spec/partitions (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/partitions)")) }
     @Builder.Method void nullPartitions() { throw new IllegalArgumentException("/KafkaTopic/spec/partitions (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/partitions): field is not nullable") }
-    @Builder.Method void omitPartitions() { partitionsSlot = null; partitionsPresence = PresenceState.ABSENT }
+    @Builder.Method void omitPartitions() { partitionsSlot = null }
 
     /** The number of replicas the topic should have. When absent this will default to the broker configuration for `default.replication.factor`. */
     @TargetField(name="replicas", operation="replicas", presence="replicasPresence", schemaPath="/KafkaTopic/spec/replicas (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/replicas)", shape=FieldShape.SCALAR, valueType=BigInteger, nullable=false, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     BigInteger replicasSlot
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    PresenceState replicasPresence = PresenceState.ABSENT
-    BigInteger getReplicas() { replicasPresence == PresenceState.VALUE ? replicasSlot : null }
+    PresenceState getReplicasPresence() { replicasSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
+    BigInteger getReplicas() { replicasSlot }
     @Builder.Method void replicas(BigInteger supplied) {
         if (supplied == null) { nullReplicas(); return }
         replicasSlot = TargetValues.integer(supplied, "/KafkaTopic/spec/replicas (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/replicas)")
-        replicasPresence = PresenceState.VALUE
     }
     @Builder.Method void replicas(Number supplied) { if (supplied == null) { nullReplicas(); return }; replicas(TargetValues.integer(supplied, "/KafkaTopic/spec/replicas (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/replicas)")) }
     @Builder.Method void nullReplicas() { throw new IllegalArgumentException("/KafkaTopic/spec/replicas (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/replicas): field is not nullable") }
-    @Builder.Method void omitReplicas() { replicasSlot = null; replicasPresence = PresenceState.ABSENT }
+    @Builder.Method void omitReplicas() { replicasSlot = null }
 
     /** The topic configuration. */
     @TargetField(name="config", operation="config", presence="configPresence", schemaPath="/KafkaTopic/spec/config (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/config)", shape=FieldShape.MAP, valueType=Object, nullable=false, required=false, itemOperation="item")

@@ -120,10 +120,20 @@ source input remains unchanged; arbitrary scripts retain normal mutation powers.
 
 ## Presence, scalars and copy
 
-Maintained fields retain protected typed payload slots and explicit
-ABSENT/NULL/VALUE markers. `TargetWire.presence(target, wireName)` reads the
-state through public generated getters. Logical getters return null for both
-absent and null; their values do not identify presence.
+`TargetWire.presence(target, wireName)` reads the public Presence getter for
+the bean property named in the field's `@TargetField` descriptor. Logical getters return null for both
+ABSENT and NULL. A field derives Presence when its payload represents every
+supported state. A null slot means ABSENT and a nonnull slot means VALUE,
+including false, zero, an empty string, or an explicitly created empty object
+or list group. Fields store a marker when a supported whole-field NULL, a
+direct Map's empty storage, or an implicit payload must also be distinguished
+from ABSENT.
+
+Use the logical Builder operations and `copyFrom(completedDonor)` for
+snapshot copying. Physical slot and marker names are implementation details
+outside the ScHelm authoring contract, including keys in `copyFrom(Map)` and
+`Create.With(Map)`. The framework can reach some physical keys. The resulting
+behavior depends on the storage representation.
 
 | Operation | Retained state / finished output |
 | --- | --- |
@@ -572,7 +582,7 @@ The Order projection uses ConfigMap (selected ObjectMeta and
 string data) and KafkaUser (selected ObjectMeta, SCRAM authentication/password
 Secret reference, simple authorization, ACL resource type/name/pattern, operation
 tokens and host). Scalar enum setters and the finite `KafkaUserAclOperation`
-enum preserve the selected CRD token sets. They retain the same explicit presence,
+enum preserve the selected CRD token sets. They retain the same Presence contract,
 public Builder/copy and backend contracts. This paragraph describes the Order
 projection subset; the maintained workload superset is listed above. Neither
 claims a full Kubernetes/Strimzi API.
