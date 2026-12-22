@@ -18,7 +18,7 @@ class OrderTargetsSpec extends Specification {
     def 'ConfigMap map presence copy and actual backend output retain the existing runtime configuration'() {
         given:
         def donor = ConfigMap.Create.With {
-            apiVersion 'v1'; kind 'ConfigMap'; metadata { name 'order-runtime' }
+            metadata { name 'order-runtime' }
             data([EMPTY:'', FEATURE:'false', COUNT:'0'])
         }
         def copied = ConfigMap.Create.With { copyFrom donor; emptyData() }
@@ -39,14 +39,10 @@ class OrderTargetsSpec extends Specification {
         given:
         String applicationYaml = 'server:\n  port: 8080\n'
         def entry = ConfigMap.Create.With {
-            apiVersion 'v1'
-            kind 'ConfigMap'
             metadata { name 'inventory-settings' }
             dataEntry('application.yaml', applicationYaml)
         }
         def wholeMap = ConfigMap.Create.With {
-            apiVersion 'v1'
-            kind 'ConfigMap'
             metadata { name 'inventory-settings' }
             data(['application.yaml': applicationYaml])
         }
@@ -63,17 +59,45 @@ class OrderTargetsSpec extends Specification {
         ]
     }
 
+    def 'ConfigMap copies and templates inherit payload while projecting intrinsic identity'() {
+        given:
+        def donor = ConfigMap.Create.With { data([mode: 'test']) }
+        def defaults = ConfigMap.Template.Create { data([mode: 'test']) }
+
+        when:
+        def copied = ConfigMap.Create.With { copyFrom donor; dataEntry 'extra', 'on' }
+        def materialized = ConfigMap.Template.With(defaults) { ConfigMap.Create.With {} }
+
+        then:
+        TargetWire.document(materialized) == TargetWire.document(donor)
+        TargetWire.document(copied) == [apiVersion: 'v1', data: [mode: 'test', extra: 'on'], kind: 'ConfigMap']
+        TargetWire.document(copied).keySet().toList() == ['apiVersion', 'data', 'kind']
+        TargetWire.presence(materialized, 'data') == PresenceState.VALUE
+    }
+
+    def 'ConfigMap named arguments and structured input reject removed identity key #field'() {
+        when:
+        create([(field): value])
+
+        then:
+        def failure = thrown(Exception)
+        failure.message.contains(field)
+
+        where:
+        field        | value         | create
+        'kind'       | 'ConfigMap'   | { ConfigMap.Create.With(it) }
+        'apiVersion' | 'v1'          | { ConfigMap.Create.With(it) }
+        'kind'       | 'Deployment' | { ConfigMap.Create.FromStruct(it) }
+        'apiVersion' | 'wrong/v2'    | { ConfigMap.Create.FromStruct(it) }
+    }
+
     def 'ConfigMap dataEntry keeps other entries while data replaces the map'() {
         given:
         def entry = ConfigMap.Create.With {
-            apiVersion 'v1'
-            kind 'ConfigMap'
             data([mode: 'production', 'application.yaml': 'old'])
             dataEntry('application.yaml', 'new')
         }
         def wholeMap = ConfigMap.Create.With {
-            apiVersion 'v1'
-            kind 'ConfigMap'
             data([mode: 'production', 'application.yaml': 'old'])
             data(['application.yaml': 'new'])
         }
@@ -86,7 +110,6 @@ class OrderTargetsSpec extends Specification {
     def 'KafkaUser nested ACL and optional secret references survive public factory copy and YAML serialization'() {
         given:
         def target = KafkaUser.Create.With {
-            apiVersion 'kafka.strimzi.io/v1'; kind 'KafkaUser'
             metadata { name 'orders'; labels(['strimzi.io/cluster':'shared']); annotations([owner:'ops']) }
             spec {
                 authentication {

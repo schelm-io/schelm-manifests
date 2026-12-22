@@ -13,7 +13,6 @@ class CoreTargetsSpec extends Specification {
     def 'ServiceAccount distinguishes omitted, false and empty inputs after copying'() {
         given:
         ServiceAccount explicit = ServiceAccount.Create.With {
-            apiVersion 'v1'; kind 'ServiceAccount'
             metadata { name 'reader'; emptyAnnotations() }
             automountServiceAccountToken false
             emptyImagePullSecrets()
@@ -41,7 +40,7 @@ class CoreTargetsSpec extends Specification {
 
     def 'required RBAC members report their own wire paths'() {
         when:
-        TargetWire.document(RoleBinding.Create.With { apiVersion 'rbac.authorization.k8s.io/v1'; kind 'RoleBinding' })
+        TargetWire.document(RoleBinding.Create.With { })
 
         then:
         def bindingFailure = thrown(IllegalArgumentException)
@@ -49,7 +48,6 @@ class CoreTargetsSpec extends Specification {
 
         when:
         TargetWire.document(Role.Create.With {
-            apiVersion 'rbac.authorization.k8s.io/v1'; kind 'Role'
             rules { rule { resources { resource 'configmaps' } } }
         })
 

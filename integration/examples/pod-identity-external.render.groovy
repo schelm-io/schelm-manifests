@@ -6,8 +6,6 @@ import io.schelm.targets.example.InventoryLabels
 
 Map<String, String> identity = [app: 'inventory', component: 'web']
 render(Deployment) {
-    apiVersion 'apps/v1'
-    kind 'Deployment'
     metadata { name 'inventory' }
     spec {
         template { metadata { label 'track', 'stable' } }

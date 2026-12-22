@@ -179,7 +179,13 @@ class KubernetesRenderHostSpec extends Specification {
             assert jar.getJarEntry(rootType.name.replace('.', '/') + '.class') != null
             assert Path.of(rootType.protectionDomain.codeSource.location.toURI()) == artifact
             assert resource.metadataClassName == ObjectMeta.name
-            rootType.getMethod('getMetadata').returnType.is(ObjectMeta)
+            assert rootType.getMethod('getMetadata').returnType.is(ObjectMeta)
+            assert rootType.declaredFields*.name.disjoint(['apiVersionSlot', 'kindSlot', 'apiVersionPresence', 'kindPresence'])
+            assert rootType.methods*.name.disjoint(['getApiVersion', 'getKind', 'getApiVersionPresence', 'getKindPresence'])
+            def builder = Class.forName(rootType.name + '$Builder', false, rootType.classLoader)
+            def delegate = Class.forName(rootType.name + '_DSL$Builder', false, rootType.classLoader)
+            def operations = ['apiVersion', 'nullApiVersion', 'omitApiVersion', 'kind', 'nullKind', 'omitKind']
+            [builder, delegate].every { it.methods*.name.disjoint(operations) }
         }
         contract.maintainedSemanticTypes.every { semanticType ->
             jar.getJarEntry(semanticType.className.replace('.', '/') + '.class') != null
@@ -283,16 +289,12 @@ class KubernetesRenderHostSpec extends Specification {
     @CompileStatic
     private static List sharedMetadataTargets() {
         [Deployment.Create.With {
-            apiVersion 'apps/v1'
-            kind 'Deployment'
             metadata { name 'inventory'; label 'app', 'inventory'; emptyAnnotations() }
             spec {
                 matchPodLabels([app: 'inventory'])
                 template { spec { containers { container { name 'app'; image 'example/inventory:1' } } } }
             }
         }, KafkaTopic.Create.With {
-            apiVersion 'kafka.strimzi.io/v1'
-            kind 'KafkaTopic'
             metadata { name 'inventory'; label 'app', 'inventory'; emptyAnnotations() }
             spec { partitions 1 }
         }]
@@ -314,8 +316,6 @@ class KubernetesRenderHostSpec extends Specification {
     @CompileStatic
     private static Ingress ingress() {
         Ingress.Create.With {
-            apiVersion 'networking.k8s.io/v1'
-            kind 'Ingress'
             spec {
                 defaultBackend { service { name 'fallback'; port { number 80 } } }
                 rules { rule {
@@ -501,9 +501,9 @@ class KubernetesRenderHostSpec extends Specification {
 
         where:
         label                         | authored                                                                                                      | boundary                             | diagnostic
-        'missing selected required'   | "render(Deployment) { apiVersion 'apps/v1'; kind 'Deployment'; spec {} }"                                     | RenderExecutionException.Phase.BACKEND | 'selector'
-        'non-nullable null'           | "render(Deployment) { apiVersion 'apps/v1'; kind 'Deployment'; spec { nullReplicas() } }"                     | RenderExecutionException.Phase.FACTORY | 'not nullable'
-        'incompatible resource GVK'   | "render(Deployment) { apiVersion 'wrong/v1'; kind 'Deployment' }"                                             | RenderExecutionException.Phase.BACKEND | 'GVK'
+        'missing selected required'   | "render(Deployment) { spec {} }"                                     | RenderExecutionException.Phase.BACKEND | 'selector'
+        'non-nullable null'           | "render(Deployment) { spec { nullReplicas() } }"                     | RenderExecutionException.Phase.FACTORY | 'not nullable'
+        'former kind operation'      | "render(Deployment) { kind 'Deployment' }"                                 | RenderExecutionException.Phase.FACTORY | 'kind'
     }
 
     @Unroll

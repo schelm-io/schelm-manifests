@@ -6,6 +6,31 @@ replacement. Use a typed Builder method for a local operation owned by one
 resource or child. Keep naming, organization policy and resource composition
 in the Application renderer or Supplier.
 
+## Typed resource identity
+
+A typed render call selects a concrete Schema. Its directly declared
+`@TargetResource` supplies the emitted root `apiVersion` and `kind`.
+Builders expose payload such as `metadata`, `data` and `spec`. Nested fields
+such as `roleRef.kind` and `subjects[*].kind` are ordinary payload. Generic
+Tree resources supply their own `apiVersion`, `kind` and scope.
+
+| Identity | Authority |
+| --- | --- |
+| JVM Target | Exact concrete class, its public factory and defining JAR |
+| Kubernetes resource type and representation | Group, version, kind and scope |
+| Physical Kubernetes resource | Group, kind, effective namespace and name. The API version is deliberately ignored. |
+
+An annotated Supplier specialization declares the same GVK, scope and
+original-file digest as each annotated ancestor. This Stage 1 restriction
+supports the current same-definition specializations. The digest covers the
+whole pinned original file. The selected definition pointer and emitted
+schema are qualified separately. A base Deployment and a Supplier Deployment
+with the same physical identity fail the final bundle's duplicate check.
+
+A [finished Supplier and Application Package example](https://github.com/schelm-io/schelm/blob/main/integration/external-producers/README.md#supplier-target-inheritance)
+renders a Supplier Deployment and a maintained ConfigMap through their typed
+entry points.
+
 ## Match a Deployment's Pod labels
 
 Call `matchPodLabels` inside the Deployment's `spec` block when the same
@@ -21,8 +46,6 @@ import io.schelm.manifests.kubernetes.workload.Deployment
 
 Map<String, String> identity = [app: 'inventory', component: 'web']
 render(Deployment) {
-    apiVersion 'apps/v1'
-    kind 'Deployment'
     metadata { name 'inventory' }
     spec {
         template { metadata { label 'track', 'stable' } }
@@ -79,8 +102,6 @@ import io.schelm.manifests.kubernetes.workload.Deployment
 
 Map<String, String> identity = [app: 'inventory', component: 'web']
 render(Deployment) {
-    apiVersion 'apps/v1'
-    kind 'Deployment'
     metadata { name 'inventory' }
     spec {
         template { metadata { label 'track', 'stable' } }
@@ -137,8 +158,6 @@ import io.schelm.targets.example.InventoryLabels
 
 Map<String, String> identity = [app: 'inventory', component: 'web']
 render(Deployment) {
-    apiVersion 'apps/v1'
-    kind 'Deployment'
     metadata { name 'inventory' }
     spec {
         template { metadata { label 'track', 'stable' } }
@@ -188,8 +207,6 @@ Pod template.
 
 ```groovy
 def deployment = Deployment.Create.With {
-    apiVersion 'apps/v1'
-    kind 'Deployment'
     metadata { name 'inventory' }
     spec {
         replicas 0
@@ -289,14 +306,10 @@ empty ConfigMap, these two calls produce the same data and YAML output.
 ```groovy
 String applicationYaml = 'server:\n  port: 8080\n'
 def entry = ConfigMap.Create.With {
-    apiVersion 'v1'
-    kind 'ConfigMap'
     metadata { name 'inventory-settings' }
     dataEntry('application.yaml', applicationYaml)
 }
 def wholeMap = ConfigMap.Create.With {
-    apiVersion 'v1'
-    kind 'ConfigMap'
     metadata { name 'inventory-settings' }
     data(['application.yaml': applicationYaml])
 }

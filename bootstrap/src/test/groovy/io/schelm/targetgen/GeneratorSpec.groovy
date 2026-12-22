@@ -69,6 +69,25 @@ class GeneratorSpec extends Specification {
         Files.readAllBytes(first.resolve('resources/META-INF/schelm/targets/' + BUILTIN)) == Files.readAllBytes(definitions.resolve(BUILTIN))
     }
 
+    def 'resource identity has no authoring slots while same-named child properties are emitted'() {
+        given:
+        mutateBuiltin { doc ->
+            doc.definitions[META].get('properties').put('kind', [type: 'string'])
+            doc.definitions[META].get('properties').put('apiVersion', [type: 'string'])
+        }
+        def deployment = selection.resources.find { it.name == 'Deployment' }
+        deployment.fields.metadata.putAll([kind: true, apiVersion: true])
+
+        when:
+        Path output = generate()
+
+        then:
+        !source(output, 'Deployment').contains('apiVersionSlot')
+        !source(output, 'Deployment').contains('kindSlot')
+        source(output, 'DeploymentMetadata').contains('apiVersionSlot')
+        source(output, 'DeploymentMetadata').contains('kindSlot')
+    }
+
     def 'scope comes from original CRD and qualified create operations including cluster resources'() {
         given:
         mutateCrd { it.spec.scope = 'Cluster' }

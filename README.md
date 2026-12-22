@@ -63,8 +63,9 @@ isolation policy. The host uses one explicitly pinned target set.
 
 Each root's required `@TargetResource.scope` declares `NAMESPACED` or `CLUSTER`
 alongside GVK and the original snapshot digest. The target library owns this
-intrinsic metadata; Applications only select target types. The ordinary metadata
-recorder verifies the compiled annotation against the hash-pinned original.
+intrinsic metadata. Type the render call with the selected class and author its
+payload. Typed projection writes both root identity keys in lexical wire order.
+The ordinary metadata recorder verifies the compiled annotation against the hash-pinned original.
 CRDs provide `spec.scope`, qualified by group, kind, version and schema pointer.
 For Swagger, the contract selects the original create operation in `scopePath`;
 its GVK, body/response references, API route and required path parameters qualify
@@ -87,8 +88,6 @@ import io.schelm.manifests.kubernetes.workload.Deployment
 Map source = model
 String resourceName = source.name
 render(Deployment) {
-    apiVersion 'apps/v1'
-    kind 'Deployment'
     metadata { name resourceName; emptyAnnotations() }
     spec {
         replicas 0

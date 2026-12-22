@@ -13,8 +13,6 @@ String portName = 'http'
 String rbacGroup = 'rbac.authorization.k8s.io'
 
 render(Deployment) {
-    apiVersion 'apps/v1'
-    kind 'Deployment'
     metadata { name appName; namespace namespaceName }
     spec {
         selector { matchLabel 'app', appName }
@@ -28,8 +26,6 @@ render(Deployment) {
     }
 }
 render(Service) {
-    apiVersion 'v1'
-    kind 'Service'
     metadata { name appName; namespace namespaceName }
     spec {
         selectorEntry 'app', appName
@@ -37,8 +33,6 @@ render(Service) {
     }
 }
 render(Ingress) {
-    apiVersion 'networking.k8s.io/v1'
-    kind 'Ingress'
     metadata { name appName; namespace namespaceName }
     spec {
         ingressClassName 'internal'
@@ -58,14 +52,10 @@ render(Ingress) {
     }
 }
 render(ServiceAccount) {
-    apiVersion 'v1'
-    kind 'ServiceAccount'
     metadata { name appName; namespace namespaceName }
     automountServiceAccountToken true
 }
 render(Role) {
-    apiVersion "${rbacGroup}/v1"
-    kind 'Role'
     metadata { name appName; namespace namespaceName }
     rules {
         rule {
@@ -77,8 +67,6 @@ render(Role) {
     }
 }
 render(RoleBinding) {
-    apiVersion "${rbacGroup}/v1"
-    kind 'RoleBinding'
     metadata { name appName; namespace namespaceName }
     roleRef { apiGroup rbacGroup; kind 'Role'; name appName }
     subjects { subject { kind 'ServiceAccount'; name appName; namespace namespaceName } }

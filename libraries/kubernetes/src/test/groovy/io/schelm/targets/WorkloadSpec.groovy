@@ -20,8 +20,6 @@ class WorkloadSpec extends Specification {
         given:
         Map<String, String> identity = [app: 'inventory', component: 'web']
         def deployment = Deployment.Create.With {
-            apiVersion 'apps/v1'
-            kind 'Deployment'
             metadata { name 'inventory' }
             spec {
                 template { metadata { label 'track', 'stable' } }
