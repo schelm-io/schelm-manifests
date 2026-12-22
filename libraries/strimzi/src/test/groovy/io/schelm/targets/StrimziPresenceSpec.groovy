@@ -79,19 +79,10 @@ class StrimziPresenceSpec extends Specification {
         'KafkaTopic replicas' | { KafkaTopicSpec.Create.With { nullReplicas() } }         | '/KafkaTopic/spec/replicas'
     }
 
-    def 'resource identity is checked separately from type identity'() {
-        given:
-        def target = KafkaTopic.Create.With {
-            apiVersion 'kafka.strimzi.io/v2'
-            kind 'KafkaTopic'
-            spec {}
-        }
-
-        when:
-        TargetWire.document(target)
-        then:
-        def failure = thrown(IllegalArgumentException)
-        failure.message.contains('expected GVK kafka.strimzi.io/v1/KafkaTopic')
+    def 'resource identity comes from the KafkaTopic declaration'() {
+        expect:
+        TargetWire.document(KafkaTopic.Create.With { spec { partitions 1 } }) ==
+            [apiVersion: 'kafka.strimzi.io/v1', kind: 'KafkaTopic', spec: [partitions: 1]]
     }
 
     def 'dynamic trees are copied recursively and finished target payloads cannot be mutated'() {

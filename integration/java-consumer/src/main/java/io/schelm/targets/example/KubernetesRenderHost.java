@@ -105,8 +105,6 @@ public final class KubernetesRenderHost {
             public Void doCall() {
                 @SuppressWarnings("unchecked")
                 var builder = (ServiceAccount_DSL.Builder<ServiceAccount>) getDelegate();
-                builder.apiVersion("v1");
-                builder.kind("ServiceAccount");
                 builder.automountServiceAccountToken(false);
                 return null;
             }

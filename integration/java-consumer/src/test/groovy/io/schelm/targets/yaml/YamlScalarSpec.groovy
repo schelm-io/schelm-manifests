@@ -164,8 +164,6 @@ escaped: "a\\r\\n\\t\\u2028\\u2029😀"
             Map<String, String> entries = STRING_EXPECTED.data
             Map<String, String> labelEntries = STRING_EXPECTED.metadata.labels
             def target = ConfigMap.Create.With {
-                apiVersion 'v1'
-                kind 'ConfigMap'
                 metadata { name 'scalar-strings'; labels labelEntries }
                 data entries
             }
@@ -217,7 +215,6 @@ escaped: "a\\r\\n\\t\\u2028\\u2029😀"
         given:
         Map entries = MULTILINE
         def target = ConfigMap.Create.With {
-            apiVersion 'v1'; kind 'ConfigMap'
             metadata { name 'multiline' }
             data entries
         }
@@ -252,7 +249,7 @@ escaped: "a\\r\\n\\t\\u2028\\u2029😀"
         Map entries = [nul: 'a\u0000b', control: 'a\u0001b\n', bell: 'a\u0007b',
                        del: 'a\u007fb', c1: 'a\u0080b', lastC1: 'a\u009fb']
         def target = ConfigMap.Create.With {
-            apiVersion 'v1'; kind 'ConfigMap'; metadata { name 'controls' }; data entries
+            metadata { name 'controls' }; data entries
         }
         Map shared = [app: 'sample']
         List repeated = ['one\ntwo']

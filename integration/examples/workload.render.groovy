@@ -11,7 +11,6 @@ import io.schelm.manifests.strimzi.user.KafkaUserAclOperation
 String workloadName = model.name
 String runtimeConfigName = workloadName + '-runtime'
 render(Deployment) {
-    apiVersion 'apps/v1'; kind 'Deployment'
     metadata { name workloadName }
     spec {
         replicas 2
@@ -80,7 +79,7 @@ render(Deployment) {
     }
 }
 render(Service) {
-    apiVersion 'v1'; kind 'Service'; metadata { name workloadName }
+    metadata { name workloadName }
     spec {
         type 'ClusterIP'; selectorEntry 'app', workloadName
         ports { port { name 'http'; port 80; targetPort 'http'; protocol 'TCP' } }
@@ -88,16 +87,14 @@ render(Service) {
 }
 // Additional standalone fixture resources; packaged Order tests use its own Domain projections for these kinds.
 render(ConfigMap) {
-    apiVersion 'v1'; kind 'ConfigMap'; metadata { name runtimeConfigName }
+    metadata { name runtimeConfigName }
     immutable false; dataEntry 'APP_MODE', 'production'; binaryDataEntry 'BINARY', 'AAE='
 }
 render(KafkaTopic) {
-    apiVersion 'kafka.strimzi.io/v1'; kind 'KafkaTopic'
     metadata { name workloadName + '-events'; label 'strimzi.io/cluster', 'shared' }
     spec { topicName workloadName + '.events'; partitions 3; replicas 1; config 'retention.ms', 86400000 }
 }
 render(KafkaUser) {
-    apiVersion 'kafka.strimzi.io/v1'; kind 'KafkaUser'
     metadata { name workloadName; label 'strimzi.io/cluster', 'shared' }
     spec {
         authentication { type 'tls' }

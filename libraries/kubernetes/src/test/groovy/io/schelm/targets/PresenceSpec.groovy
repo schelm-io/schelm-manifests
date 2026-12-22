@@ -60,8 +60,6 @@ class PresenceSpec extends Specification {
     def 'Deployment distinguishes unassigned fields from zero and an empty Pod metadata block'() {
         given:
         def explicit = Deployment.Create.With {
-            apiVersion 'apps/v1'
-            kind 'Deployment'
             metadata { name 'inventory' }
             spec {
                 replicas 0
@@ -81,8 +79,6 @@ class PresenceSpec extends Specification {
             }
         }
         def omitted = Deployment.Create.With {
-            apiVersion 'apps/v1'
-            kind 'Deployment'
             metadata { name 'inventory' }
             spec {
                 selector {
@@ -206,8 +202,6 @@ class PresenceSpec extends Specification {
     def 'ConfigMap keeps a deliberately empty file'() {
         given:
         def config = ConfigMap.Create.With {
-            apiVersion 'v1'
-            kind 'ConfigMap'
             metadata { name 'inventory-settings' }
             dataEntry('empty.txt', '')
         }
@@ -272,7 +266,6 @@ class PresenceSpec extends Specification {
     def 'valid field names matching un-emitted scalar and object empty operations compile and render'() {
         given:
         def target = SemanticProbe.Create.With {
-            apiVersion 'research.schelm.test/v1'; kind 'SemanticProbe'
             emptySpec 'root'
             spec { externalName 'x'; enabled false; count 0; emptyCount 'child' }
         }
@@ -340,7 +333,6 @@ class PresenceSpec extends Specification {
     def 'a Secret selector without its key is rejected when the resource is exported'() {
         given:
         def deployment = Deployment.Create.With {
-            apiVersion 'apps/v1'; kind 'Deployment'
             metadata { name 'sample' }
             spec {
                 selector { matchLabel 'app', 'sample' }
@@ -438,7 +430,6 @@ class PresenceSpec extends Specification {
     def 'nullable fixture output is exported for independent original schema validation'() {
         given:
         def target = SemanticProbe.Create.With {
-            apiVersion 'research.schelm.test/v1'; kind 'SemanticProbe'
             spec {
                 externalName 'wide'; enabled false; count new BigInteger('18446744073709551616')
                 mode SemanticProbeSpecMode.V0; nullable(null); emptyLabels(); emptyItems()
@@ -455,8 +446,6 @@ class PresenceSpec extends Specification {
     def 'completed target preserves false zero empty values nullable value and external spellings'() {
         given:
         def target = SemanticProbe.Create.With {
-            apiVersion 'research.schelm.test/v1'
-            kind 'SemanticProbe'
             spec {
                 externalName 'selected'
                 enabled false

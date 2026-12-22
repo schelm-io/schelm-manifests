@@ -10,32 +10,6 @@ import io.schelm.targets.*
 @Overwrite(singles = @Overwrite.Single(OverwriteStrategy.Single.ALWAYS_REPLACE), collections = @Overwrite.Collection(OverwriteStrategy.Collection.ALWAYS_REPLACE), maps = @Overwrite.Map(OverwriteStrategy.Map.ALWAYS_REPLACE))
 @TargetResource(scope=TargetResource.Scope.NAMESPACED, apiVersion="kafka.strimzi.io/v1", kind="KafkaTopic", schemaSha256="36390f0731c699448076d4ee739e8b7f331d083e91a7fb71500aaa830ab1127e")
 class KafkaTopic {
-    /** APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources */
-    @TargetField(name="apiVersion", operation="apiVersion", presence="apiVersionPresence", schemaPath="/KafkaTopic/apiVersion (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/apiVersion)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="item")
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    String apiVersionSlot
-    PresenceState getApiVersionPresence() { apiVersionSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
-    String getApiVersion() { apiVersionSlot }
-    @Builder.Method void apiVersion(String supplied) {
-        if (supplied == null) { nullApiVersion(); return }
-        apiVersionSlot = supplied
-    }
-    @Builder.Method void nullApiVersion() { throw new IllegalArgumentException("/KafkaTopic/apiVersion (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/apiVersion): field is not nullable") }
-    @Builder.Method void omitApiVersion() { apiVersionSlot = null }
-
-    /** Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds */
-    @TargetField(name="kind", operation="kind", presence="kindPresence", schemaPath="/KafkaTopic/kind (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/kind)", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="item")
-    @Field(FieldType.PROTECTED) @Struct.Ignore
-    String kindSlot
-    PresenceState getKindPresence() { kindSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
-    String getKind() { kindSlot }
-    @Builder.Method void kind(String supplied) {
-        if (supplied == null) { nullKind(); return }
-        kindSlot = supplied
-    }
-    @Builder.Method void nullKind() { throw new IllegalArgumentException("/KafkaTopic/kind (kafkatopic-strimzi-1.3.0.yml#/spec/versions/0/schema/openAPIV3Schema/properties/kind): field is not nullable") }
-    @Builder.Method void omitKind() { kindSlot = null }
-
     /** ObjectMeta is metadata that all persisted resources must have, which includes all objects users must create. */
     @TargetField(name="metadata", operation="metadata", presence="metadataPresence", schemaPath="/KafkaTopic/metadata (kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta)", shape=FieldShape.OBJECT, valueType=ObjectMeta, nullable=false, required=false, itemOperation="item")
     @Field(FieldType.PROTECTED) @Struct.Ignore

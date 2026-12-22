@@ -270,6 +270,7 @@ public final class TargetGenerator {
         if (model.resource != null) b.append("@TargetResource(apiVersion=").append(quote(model.resource.path("apiVersion").asText())).append(", kind=").append(quote(model.resource.path("kind").asText())).append(", scope=TargetResource.Scope.").append(model.resource.path("scope").asText()).append(", schemaSha256=").append(quote(sha(Files.readAllBytes(definitions.resolve(model.resource.path("source").asText()))))).append(")\n");
         b.append("class ").append(model.name).append(" {\n");
         for (Property f : model.fields) {
+            if (model.resource != null && (f.external.equals("apiVersion") || f.external.equals("kind"))) continue;
             String n = f.name, c = cap(n), marker = n+"Presence", slot = n+"Slot";
             String itemOp = listItemOperation(n);
             b.append("    /** ").append(f.description.replace("*/", "* /").replace("\n", " ")).append(" */\n")

@@ -14,8 +14,6 @@ WorkloadView view = new WorkloadView(resourceName: source.name,
     namespace: source.namespace, image: source.image, topics: source.topics)
 
 render(Deployment) {
-    apiVersion 'apps/v1'
-    kind 'Deployment'
     metadata {
         name view.resourceName
         namespace view.namespace
@@ -52,8 +50,6 @@ render(Deployment) {
 for (int index = 0; index < view.topics.size(); index++) {
     String topicName = view.topics[index]
     render(KafkaTopic) {
-        apiVersion 'kafka.strimzi.io/v1'
-        kind 'KafkaTopic'
         metadata {
             name topicName
             namespace view.namespace
