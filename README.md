@@ -48,14 +48,16 @@ The target JAR contains `META-INF/schelm/targets/`:
 
 - `contract.json` and exact original definition bytes describe source authority,
   scope and, for the two root modules, historical seed lineage;
-- `manifest.json` records the **actual maintained Groovy source digest**, the
-  contract file digest and compiled public ABI digest, plus upstream identities and root-module bootstrap identities;
+- `manifest.json` records the **maintained Groovy and Java source digest**, the
+  contract file digest and compiled public ABI digest, plus upstream identities
+  and root-module bootstrap identities;
 - `abi.json` records sorted actual public compiled signatures, generic parents,
   baseline versions and their SHA-256.
 
-The small Java metadata recorder belongs to the library build. It reads sources
-and compiled classes; it generates no Schema sources. The bootstrap's generator,
-selection and generated-source digests identify the historical seed, not the
+The small Java metadata recorder belongs to the library build. It hashes sorted
+source paths relative to `src/main` and their file digests, including
+`groovy/` and `java/`. It reads compiled classes to record the ABI. The bootstrap's
+generator, selection and generated-source digests identify the historical seed, not the
 current maintained source/library contract. GVK, original snapshot, seed lineage,
 maintained source and compiled ABI are separate identities. These fingerprints
 are not a general compatibility checker, dependency resolver or multi-version

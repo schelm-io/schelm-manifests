@@ -154,10 +154,15 @@ class KubernetesRenderHostSpec extends Specification {
         when:
         String signatureText = abi.signatures.join('\n')
         String computedAbi = sha256(signatureText.getBytes(java.nio.charset.StandardCharsets.UTF_8))
-        Path sourceRoot = ROOT.resolve("libraries/${module}/src/main/groovy")
+        Path sourceRoot = ROOT.resolve("libraries/${module}/src/main")
         List<String> sourceEntries = Files.walk(sourceRoot).withCloseable { paths ->
-            paths.filter { it.toString().endsWith('.groovy') }.sorted().map { file ->
-                sourceRoot.relativize(file).toString().replace(File.separatorChar, '/' as char) + ':' + sha256(Files.readAllBytes(file)) + '\n'
+            paths.filter { Files.isRegularFile(it) }.map { file ->
+                sourceRoot.relativize(file).toString().replace(File.separatorChar, '/' as char)
+            }.filter { relative ->
+                (relative.startsWith('groovy/') && relative.endsWith('.groovy')) ||
+                    (relative.startsWith('java/') && relative.endsWith('.java'))
+            }.sorted().map { relative ->
+                relative + ':' + sha256(Files.readAllBytes(sourceRoot.resolve(relative))) + '\n'
             }.toList()
         }
         String computedSource = sha256(sourceEntries.join('').getBytes(java.nio.charset.StandardCharsets.UTF_8))

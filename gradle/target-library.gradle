@@ -32,17 +32,21 @@ def originalDefinitions = tasks.register('originalDefinitions', Sync) {
 }
 
 def contract = file('src/main/resources/META-INF/schelm/targets/contract.json')
+def maintainedSourceRoot = file('src/main')
+def maintainedSources = fileTree(maintainedSourceRoot) {
+    include 'groovy/**/*.groovy', 'java/**/*.java'
+}
 def metadataResources = layout.buildDirectory.dir('metadataResources')
 tasks.register('recordLibraryMetadata', JavaExec) {
     dependsOn 'compileGroovy', 'metadataClasses', originalDefinitions
     def compiled = tasks.named('compileGroovy').get().destinationDirectory
     classpath = files(compiled) + configurations.runtimeClasspath + sourceSets.metadata.runtimeClasspath
     mainClass = 'io.schelm.targets.tooling.LibraryMetadata'
-    args compiled.get().asFile, file('src/main/groovy'), contract, originalDefinitions.get().destinationDir, metadataResources.get().dir('META-INF/schelm/targets').asFile
+    args compiled.get().asFile, maintainedSourceRoot, contract, originalDefinitions.get().destinationDir, metadataResources.get().dir('META-INF/schelm/targets').asFile
     args pins
     inputs.files pins
     inputs.dir compiled
-    inputs.dir 'src/main/groovy'
+    inputs.files(maintainedSources).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file contract
     inputs.files originalDefinitions
     inputs.dir rootProject.file('tooling/library-metadata/src/main/java')
