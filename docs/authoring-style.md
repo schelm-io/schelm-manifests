@@ -266,7 +266,7 @@ volumes:
 ```
 
 The Model still has all three authored volumes for readback and copying. The
-complete rendered volume entries must agree. For example, adding
+complete rendered entries for a repeated volume name must agree. For example, adding
 `optional false` to just one truststore ConfigMap causes a render failure.
 Volume names must be DNS labels. Each volume can select one source or omit the
 source. Mounts in `containers` and `initContainers` must name a volume in the
