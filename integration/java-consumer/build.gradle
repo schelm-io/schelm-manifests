@@ -2,6 +2,7 @@
 apply plugin: 'com.blackbuild.convention.groovy'
 apply plugin: 'groovy'
 groovyDependencies { groovyVersion = libs.versions.groovy.get() }
+sourceSets.test.groovy.srcDir rootProject.file('integration/examples/volume-provider/supplier')
 def targetJars = ['base', 'kubernetes', 'strimzi'].collectEntries { module ->
     [(module): rootProject.project(":schelm-manifests-${module}").tasks.named('jar')]
 }

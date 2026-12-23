@@ -8,6 +8,26 @@ import io.schelm.targets.*
 @DSL
 @Overwrite(singles = @Overwrite.Single(OverwriteStrategy.Single.ALWAYS_REPLACE), collections = @Overwrite.Collection(OverwriteStrategy.Collection.ALWAYS_REPLACE), maps = @Overwrite.Map(OverwriteStrategy.Map.ALWAYS_REPLACE))
 class VolumeMount {
+    /**
+     * Creates a mount reference to the provider's physical name at the caller's container-local path.
+     * The source callback runs only when creating the volume contribution.
+     *
+     * @param provider a nonnull value whose physical name identifies a volume in this Pod
+     * @param path nonblank path in the container, without a colon
+     * @return the completed mount when called directly
+     * @throws IllegalArgumentException if the provider, name or path is invalid
+     */
+    static VolumeMount fromProvider(VolumeProvider provider, String path) {
+        String physicalName = Volume.requireProviderName(provider)
+        if (path == null || path.isBlank() || path.contains(':')) {
+            throw new IllegalArgumentException("Invalid container mount path '${path}'")
+        }
+        return VolumeMount.Create.With {
+            name physicalName
+            mountPath path
+        }
+    }
+
     /** This must match the Name of a Volume. */
     @TargetField(name="name", operation="name", presence="namePresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.VolumeMount/properties/name", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=true, itemOperation="nameItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
