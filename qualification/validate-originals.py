@@ -114,6 +114,10 @@ for style in ('explicit', 'external', 'native'):
     file = ROOT / f'integration/java-consumer/build/rendered/pod-identity/{style}.yaml'
     validators['Deployment'].validate(yaml.safe_load(file.read_text()))
 
+for style in ('explicit', 'typed'):
+    file = ROOT / f'integration/java-consumer/build/rendered/volume-provider/{style}.yaml'
+    validators['Deployment'].validate(yaml.safe_load(file.read_text()))
+
 core = {}
 for file in sorted((ROOT / 'integration/java-consumer/build/rendered/core-targets').glob('*.yaml')):
     document = yaml.safe_load(file.read_text())
@@ -191,4 +195,4 @@ bad = copy.deepcopy(semantic); bad['spec'].pop('enabled')
 rejects('SemanticProbe', bad, 'required', ['spec'])
 bad = copy.deepcopy(semantic); bad['spec']['count'] = -1
 rejects('SemanticProbe', bad, 'minimum', ['spec', 'count'])
-print(f'Original-schema validation passed: {positive} existing host YAML documents + ConfigMap/KafkaUser + three Pod-identity variants + six core resources + nullable fixture; {negative} negative controls')
+print(f'Original-schema validation passed: {positive} existing host YAML documents + ConfigMap/KafkaUser + three Pod-identity variants + two volume-provider variants + six core resources + nullable fixture; {negative} negative controls')

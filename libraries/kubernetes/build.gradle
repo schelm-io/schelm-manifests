@@ -10,6 +10,7 @@ tasks.named('compileGroovy') {
 
 sourceSets {
     semanticFixtures { compileClasspath += sourceSets.main.compileClasspath }
+    test.groovy.srcDir rootProject.file('integration/examples/volume-provider/supplier')
 }
 configurations.semanticFixturesCompileOnly.extendsFrom(configurations.compileOnly)
 dependencies { testImplementation sourceSets.semanticFixtures.output }

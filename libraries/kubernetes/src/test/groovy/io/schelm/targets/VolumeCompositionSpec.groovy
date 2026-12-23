@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.schelm.targets
 
+import example.supplier.Credentials
+import example.supplier.Truststore
 import io.schelm.manifests.kubernetes.workload.Deployment
 import io.schelm.manifests.kubernetes.workload.PodSpec
 import io.schelm.manifests.kubernetes.workload.Volume
+import io.schelm.manifests.kubernetes.workload.VolumeMount
+import io.schelm.manifests.kubernetes.workload.VolumeProvider
 import spock.lang.Issue
 import spock.lang.See
 import spock.lang.Specification
@@ -13,16 +17,64 @@ class VolumeCompositionSpec extends Specification {
     @Tag("documentary")
     @See("https://github.com/schelm-io/schelm-manifests/blob/main/docs/authoring-style.md#share-a-volume-between-two-containers")
     @Issue("https://github.com/schelm-io/schelm-manifests/issues/22")
-    def 'share a volume between two containers'() {
+    def 'share a Supplier volume between two containers'() {
         given:
-        String truststoreName = 'shared-truststore'
-        String credentialsName = 'worker-credentials'
+        VolumeProvider truststore = new Truststore('shared-truststore', 'platform-ca')
+        VolumeProvider credentials = new Credentials('worker-credentials', 'inventory-worker')
+
         def deployment = Deployment.Create.With {
             metadata { name 'inventory' }
             spec {
                 matchPodLabels([app: 'inventory'])
                 template {
                     spec {
+                        volumes { volume(truststore) }
+                        containers {
+                            container {
+                                name 'gateway'
+                                image 'example/inventory-gateway:1'
+                                volumeMounts { volumeMount(truststore, '/etc/ssl/certs') }
+                            }
+                        }
+                        volumes {
+                            volume(truststore)
+                            volume(credentials)
+                        }
+                        containers {
+                            container {
+                                name 'worker'
+                                image 'example/inventory-worker:1'
+                                volumeMounts {
+                                    volumeMount(truststore, '/opt/app/truststore')
+                                    volumeMount(credentials, '/opt/app/credentials').readOnly(true)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        def pod = deployment.spec.template.spec
+        def authored = pod.volumes
+
+        String truststoreName = 'shared-truststore'
+        String credentialsName = 'worker-credentials'
+        def explicitDeployment = Deployment.Create.With {
+            metadata { name 'inventory' }
+            spec {
+                matchPodLabels([app: 'inventory'])
+                template {
+                    spec {
+                        volumes {
+                            volume {
+                                name truststoreName
+                                configMap { name 'platform-ca' }
+                            }
+                            volume {
+                                name credentialsName
+                                secret { secretName 'inventory-worker' }
+                            }
+                        }
                         containers {
                             container {
                                 name 'gateway'
@@ -50,17 +102,10 @@ class VolumeCompositionSpec extends Specification {
                                 }
                             }
                         }
-                        volumes {
-                            volume { name truststoreName; configMap { name 'platform-ca' } }
-                            volume { name credentialsName; secret { secretName 'inventory-worker' } }
-                            volume { name truststoreName; configMap { name 'platform-ca' } }
-                        }
                     }
                 }
             }
         }
-        def pod = deployment.spec.template.spec
-        def authored = pod.volumes
         Map expected = [
             apiVersion: 'apps/v1', kind: 'Deployment', metadata: [name: 'inventory'], spec: [
                 selector: [matchLabels: [app: 'inventory']],
@@ -82,12 +127,15 @@ class VolumeCompositionSpec extends Specification {
         ]
 
         expect:
-        authored*.name == [truststoreName, credentialsName, truststoreName]
-        !authored[0].is(authored[2])
+        authored*.name == [truststoreName, truststoreName, credentialsName]
+        !authored[0].is(authored[1])
+        !authored[0].configMap.is(authored[1].configMap)
+        explicitDeployment.spec.template.spec.volumes*.name == [truststoreName, credentialsName]
+        TargetWire.resourceDocument(explicitDeployment) == expected
         TargetWire.resourceDocument(deployment) == expected
         TargetWire.resourceDocument(deployment) == expected
         pod.volumes.withIndex().every { volume, index -> volume.is(authored[index]) }
-        TargetWire.document(pod).volumes*.name == [truststoreName, credentialsName, truststoreName]
+        TargetWire.document(pod).volumes*.name == [truststoreName, truststoreName, credentialsName]
     }
 
     def 'projection keeps explicit empty volumes distinct from omission'() {
@@ -263,11 +311,12 @@ class VolumeCompositionSpec extends Specification {
 
     def 'late edits to an attached contribution remain visible at projection'() {
         given:
+        VolumeProvider provider = new Truststore('config', 'source')
         def target = deployment {
             emptyContainers()
             volumes {
                 volume { name 'config'; configMap { name 'source' } }
-                def last = volume { name 'config'; configMap { name 'source' } }
+                def last = volume(provider)
                 last.configMap { optional false }
             }
         }
@@ -278,6 +327,99 @@ class VolumeCompositionSpec extends Specification {
         then:
         def failure = thrown(IllegalArgumentException)
         failure.message.contains("differs at /configMap/optional between volumes[0] and volumes[1]")
+    }
+
+    def 'equivalent mixed and independently supplied volumes project once in either order'() {
+        given:
+        VolumeProvider provider = new Truststore('shared', 'ca')
+        VolumeProvider equivalent = new Truststore('shared', 'ca')
+        def target = deployment {
+            emptyContainers()
+            volumes {
+                if (explicitFirst) volume { name 'shared'; configMap { name 'ca' } }
+                volume(provider)
+                volume(equivalent)
+                if (!explicitFirst) volume { name 'shared'; configMap { name 'ca' } }
+            }
+        }
+
+        expect:
+        def authored = target.spec.template.spec.volumes
+        authored.size() == 3
+        !authored[0].configMap.is(authored[1].configMap)
+        project(target).volumes == [[name: 'shared', configMap: [name: 'ca']]]
+
+        where:
+        explicitFirst << [true, false]
+    }
+
+    def 'a copied mixed Pod rejects an overlaid source conflict without changing its donor'() {
+        given:
+        VolumeProvider provider = new Truststore('shared', 'ca')
+        def donor = deployment {
+            emptyContainers()
+            volumes {
+                volume { name 'shared'; configMap { name 'ca' } }
+                volume(provider)
+            }
+        }
+        def authored = TargetWire.document(donor.spec.template.spec)
+
+        when:
+        def overlaid = Deployment.Create.With {
+            copyFrom donor
+            spec { template { spec { volumes {
+                elements[1].omitConfigMap()
+                elements[1].secret { secretName 'other' }
+            } } } }
+        }
+        project(overlaid)
+
+        then:
+        def failure = thrown(IllegalArgumentException)
+        failure.message.contains("differs at /configMap between volumes[0] and volumes[1]")
+        TargetWire.document(donor.spec.template.spec) == authored
+        project(donor).volumes == [[name: 'shared', configMap: [name: 'ca']]]
+    }
+
+    def 'typed mount snapshots can rebind after conversion and Pod projection checks the new name'() {
+        given:
+        VolumeProvider provider = new Truststore('shared', 'ca')
+        def mountSnapshot = VolumeMount.fromProvider(provider, '/original')
+        def target = deployment {
+            volumes {
+                volume(provider)
+                volume { name 'other'; emptyDir {} }
+            }
+            containers { container {
+                name 'worker'
+                volumeMounts {
+                    def active = volumeMount(provider, '/initial')
+                    active.copyFrom(mountSnapshot)
+                    active.omitName()
+                    active.name('other')
+                    active.mountPath('/edited')
+                }
+            } }
+        }
+
+        expect:
+        project(target).containers[0].volumeMounts == [[name: 'other', mountPath: '/edited']]
+        TargetWire.document(mountSnapshot) == [name: 'shared', mountPath: '/original']
+
+        when:
+        def overlaid = Deployment.Create.With {
+            copyFrom target
+            spec { template { spec {
+                containers { elements[0].volumeMounts { elements[0].name('missing') } }
+            } } }
+        }
+        project(overlaid)
+
+        then:
+        def failure = thrown(IllegalArgumentException)
+        failure.message.contains("for volume 'missing' references a volume absent from this Pod")
+        project(target).containers[0].volumeMounts == [[name: 'other', mountPath: '/edited']]
     }
 
     def 'named template and copy keep authored order while a later overlay can rebind names and paths'() {

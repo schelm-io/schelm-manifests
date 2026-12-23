@@ -2,18 +2,59 @@
 package io.schelm.manifests.kubernetes.workload
 import com.blackbuild.klum.ast.*
 import com.blackbuild.klum.ast.copy.*
+import groovy.transform.PackageScope
 import io.schelm.targets.*
 
 // Maintained Schema; original authority and supported scope are recorded in contract.json.
 @DSL
 @Overwrite(singles = @Overwrite.Single(OverwriteStrategy.Single.ALWAYS_REPLACE), collections = @Overwrite.Collection(OverwriteStrategy.Collection.ALWAYS_REPLACE), maps = @Overwrite.Map(OverwriteStrategy.Map.ALWAYS_REPLACE))
 class Volume {
+    /**
+     * Creates one volume contribution with the provider's physical name and initial source.
+     * The provider configures a fresh owned Builder during this call. In a Pod, equivalent
+     * contributions for the same name converge during final projection.
+     *
+     * @param provider a nonnull value with a stable physical DNS-label name and source
+     * @return the completed volume when called directly
+     * @throws IllegalArgumentException if the provider or name is invalid, or the callback changes the name
+     */
+    static Volume fromProvider(VolumeProvider provider) {
+        String physicalName = requireProviderName(provider)
+        // Keep narrowing separate from the Create.With call projected into the owning Builder.
+        def factory = Volume.Create
+        return Volume.Create.With {
+            def child = factory.narrowBuilder(delegate)
+            child.name(physicalName)
+            provider.configureVolume(child)
+            if (!physicalName.equals(child.authoredName())) {
+                throw new IllegalArgumentException("Volume provider changed the physical name '${physicalName}'")
+            }
+        }
+    }
+
+    @PackageScope
+    static String requireProviderName(VolumeProvider provider) {
+        if (provider == null) {
+            throw new IllegalArgumentException('Volume provider is required')
+        }
+        String physicalName = provider.volumeName()
+        if (physicalName == null || !physicalName.matches('[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?')) {
+            throw new IllegalArgumentException("Invalid volume DNS label '${physicalName}'")
+        }
+        return physicalName
+    }
+
     /** name of the volume. Must be a DNS_LABEL and unique within the pod. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names */
     @TargetField(name="name", operation="name", presence="namePresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.Volume/properties/name", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=true, itemOperation="nameItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
     String nameSlot
     PresenceState getNamePresence() { nameSlot == null ? PresenceState.ABSENT : PresenceState.VALUE }
     String getName() { nameSlot }
+
+    /** @return the authored physical name, or null if absent */
+    @Builder.Query
+    String authoredName() { nameSlot }
+
     @Builder.Method void name(String supplied) {
         if (supplied == null) { nullName(); return }
         nameSlot = supplied
