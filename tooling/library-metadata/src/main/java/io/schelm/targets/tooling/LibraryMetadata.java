@@ -107,12 +107,21 @@ public final class LibraryMetadata {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value));
     }
     private static String sourceDigest(Path directory) throws Exception {
-        StringBuilder entries = new StringBuilder();
+        Map<String, String> digests = new TreeMap<>();
+        Path groovySources = directory.resolve("groovy");
+        Path javaSources = directory.resolve("java");
         try (var paths = Files.walk(directory)) {
-            for (Path p : paths.filter(f -> f.toString().endsWith(".groovy")).sorted().toList())
-                entries.append(directory.relativize(p).toString().replace(java.io.File.separatorChar, '/'))
-                    .append(':').append(sha(Files.readAllBytes(p))).append('\n');
+            var maintainedSources = paths.filter(Files::isRegularFile)
+                    .filter(path -> (path.startsWith(groovySources) && path.toString().endsWith(".groovy"))
+                            || (path.startsWith(javaSources) && path.toString().endsWith(".java")))
+                    .toList();
+            for (Path source : maintainedSources) {
+                String relative = directory.relativize(source).toString().replace(java.io.File.separatorChar, '/');
+                digests.put(relative, sha(Files.readAllBytes(source)));
+            }
         }
+        StringBuilder entries = new StringBuilder();
+        digests.forEach((path, digest) -> entries.append(path).append(':').append(digest).append('\n'));
         return sha(entries.toString().getBytes(StandardCharsets.UTF_8));
     }
 }

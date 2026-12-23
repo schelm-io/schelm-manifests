@@ -197,6 +197,85 @@ The [KubernetesRenderHostSpec scenario **statically checked Groovy inspects Pod 
 covers absent and explicitly empty labels, expression presence, and the
 unmodifiable snapshot.
 
+## Share a volume between two containers
+
+The gateway and worker each use the same truststore and contribute its ConfigMap
+volume. Author their mounts with explicit volume names and container-local paths.
+The mounts can appear before the volume declarations.
+
+```groovy
+import io.schelm.manifests.kubernetes.workload.Deployment
+
+String truststoreName = 'shared-truststore'
+String credentialsName = 'worker-credentials'
+render(Deployment) {
+    metadata { name 'inventory' }
+    spec {
+        matchPodLabels([app: 'inventory'])
+        template {
+            spec {
+                containers {
+                    container {
+                        name 'gateway'
+                        image 'example/inventory-gateway:1'
+                        volumeMounts {
+                            volumeMount {
+                                name truststoreName
+                                mountPath '/etc/ssl/certs'
+                            }
+                        }
+                    }
+                    container {
+                        name 'worker'
+                        image 'example/inventory-worker:1'
+                        volumeMounts {
+                            volumeMount {
+                                name truststoreName
+                                mountPath '/opt/app/truststore'
+                            }
+                            volumeMount {
+                                name credentialsName
+                                mountPath '/opt/app/credentials'
+                                readOnly true
+                            }
+                        }
+                    }
+                }
+                volumes {
+                    volume { name truststoreName; configMap { name 'platform-ca' } }
+                    volume { name credentialsName; secret { secretName 'inventory-worker' } }
+                    volume { name truststoreName; configMap { name 'platform-ca' } }
+                }
+            }
+        }
+    }
+}
+```
+
+The Pod exports one truststore volume at the position of its first declaration,
+followed by the credentials volume. Each mount retains its own path.
+
+```yaml
+volumes:
+  - name: shared-truststore
+    configMap:
+      name: platform-ca
+  - name: worker-credentials
+    secret:
+      secretName: inventory-worker
+```
+
+The Model still has all three authored volumes for readback and copying. The
+complete rendered entries for a repeated volume name must agree. For example, adding
+`optional false` to just one truststore ConfigMap causes a render failure.
+Volume names must be DNS labels. Each volume can select one source or omit the
+source. Mounts in `containers` and `initContainers` must name a volume in the
+same Pod. A mount path must be nonblank, contain no colon and be unique within
+its container.
+
+See [VolumeCompositionSpec — share a volume between two containers](../libraries/kubernetes/src/test/groovy/io/schelm/targets/VolumeCompositionSpec.groovy)
+for the complete output and authored-model assertions.
+
 ## Omit fields or write explicit values
 
 Leave `replicas` unassigned to let the Kubernetes API server default it to

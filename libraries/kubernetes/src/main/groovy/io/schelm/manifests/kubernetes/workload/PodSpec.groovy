@@ -8,7 +8,12 @@ import io.schelm.targets.*
 // Maintained Schema; original authority and supported scope are recorded in contract.json.
 @DSL
 @Overwrite(singles = @Overwrite.Single(OverwriteStrategy.Single.ALWAYS_REPLACE), collections = @Overwrite.Collection(OverwriteStrategy.Collection.ALWAYS_REPLACE), maps = @Overwrite.Map(OverwriteStrategy.Map.ALWAYS_REPLACE))
-class PodSpec {
+class PodSpec implements TargetWireProjection {
+    @Override
+    TargetWireProjection.EntrySelection selectEntries(Map<String, Object> fields, String path) {
+        PodVolumeProjection.selectEntries(fields, path)
+    }
+
     /** Restart policy for all containers within the pod. One of Always, OnFailure, Never. In some contexts, only a subset of those values may be permitted. Default to Always. More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy */
     @TargetField(name="restartPolicy", operation="restartPolicy", presence="restartPolicyPresence", schemaPath="kubernetes-v1.35.0-swagger.json#/definitions/io.k8s.api.core.v1.PodSpec/properties/restartPolicy", shape=FieldShape.SCALAR, valueType=String, nullable=false, required=false, itemOperation="restartPolicyItem")
     @Field(FieldType.PROTECTED) @Struct.Ignore
