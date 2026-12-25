@@ -17,7 +17,6 @@ com.fasterxml.jackson.core:jackson-databind:2.23.0=metadataCompileClasspath,meta
 com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0=metadataCompileClasspath,metadataRuntimeClasspath
 com.fasterxml.jackson:jackson-bom:2.23.0=metadataCompileClasspath,metadataRuntimeClasspath,testCompileClasspath,testRuntimeClasspath
 io.leangen.geantyref:geantyref:1.3.16=spock,testRuntimeClasspath
-io.schelm:schelm-target-support:0.1.0-SNAPSHOT=compileClasspath,metadataCompileClasspath,metadataRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 org.apache.groovy:groovy-bom:5.1.3=compileClasspath,groovy,metadataCompileClasspath,metadataRuntimeClasspath,runtimeClasspath,spock,testCompileClasspath,testRuntimeClasspath
 org.apache.groovy:groovy:5.1.3=compileClasspath,groovy,metadataCompileClasspath,metadataRuntimeClasspath,runtimeClasspath,spock,testCompileClasspath,testRuntimeClasspath
 org.apiguardian:apiguardian-api:1.1.2=testCompileClasspath
