@@ -1,11 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-pluginManagement {
-    repositories {
-        mavenCentral()
-        gradlePluginPortal()
-    }
-}
-
 rootProject.name = 'schelm-manifests'
 include 'schelm-manifests-base', 'schelm-manifests-kubernetes', 'schelm-manifests-strimzi', 'java-consumer'
 project(':schelm-manifests-base').projectDir = file('libraries/base')
