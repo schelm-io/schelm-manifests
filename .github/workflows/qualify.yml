@@ -67,18 +67,19 @@ jobs:
           manifests_branch=$(bash "$context" manifests "$GITHUB_SHA" "$GITHUB_REF")
           engine_version=$(engine/gradlew -p engine --console=plain -q "-PreferenceBranch=$engine_branch" :printVersion)
           manifests_version=$(manifests/gradlew -p manifests --console=plain -q "-PreferenceBranch=$manifests_branch" :printVersion)
-          export ORG_GRADLE_PROJECT_schelmEngineVersion="$engine_version"
-          printf 'ORG_GRADLE_PROJECT_schelmEngineVersion=%s\nSCHELM_MANIFESTS_REFERENCE_BRANCH=%s\n' \
+          export ORG_GRADLE_PROJECT_schelmQualificationEngineVersion="$engine_version"
+          printf 'ORG_GRADLE_PROJECT_schelmQualificationEngineVersion=%s\nSCHELM_MANIFESTS_REFERENCE_BRANCH=%s\n' \
             "$engine_version" "$manifests_branch" >> "$GITHUB_ENV"
           {
             printf 'engine=%s\nmanifests=%s\n' "$engine_version" "$manifests_version"
+            printf 'manifests_compile_engine=%s\n' "$engine_version"
             printf 'engine_tree=%s\n' "$(git -C engine rev-parse 'HEAD^{tree}')"
             printf 'manifests_tree=%s\n' "$(git -C manifests rev-parse 'HEAD^{tree}')"
             printf 'engine_reference_branch=%s\nmanifests_reference_branch=%s\n' "$engine_branch" "$manifests_branch"
           } | tee "$tools/product-versions.txt"
           engine/gradlew -p engine "-PreferenceBranch=$engine_branch" publishToMavenLocal --console=plain
           manifests/gradlew -p manifests "-PreferenceBranch=$manifests_branch" -I "$GITHUB_WORKSPACE/engine/qualification/groovy-baseline.gradle" \
-            check publishToMavenLocal --console=plain
+            "-Dmaven.repo.local=$tools/maven-local" check publishToMavenLocal --console=plain
 
           {
             git -C manifests rev-parse HEAD

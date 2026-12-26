@@ -301,8 +301,8 @@ for this library and introduces no KlumAST change here.
 
 ## Prepare editor inputs
 
-Run `./gradlew :prepareIde` with the exact `schelmEngineVersion` and Maven
-repository from the build commands below. The root Takt lifecycle runs the
+Run `./gradlew :prepareIde` with the isolated Maven repository from the
+build commands below. The root Takt lifecycle runs the
 existing compiler tasks for Base, Kubernetes and Strimzi and produces the
 compiled models and KlumAST Builders. Run the lifecycle explicitly when
 needed for your IDE.
@@ -314,15 +314,15 @@ inherited by Gradle, or pass `-PschelmKubeconform=/absolute/path/to/kubeconform`
 Create a Python environment from the engine's
 [validator requirements](https://github.com/schelm-io/schelm/blob/main/qualification/yaml-validation-requirements.txt)
 and set `SCHELM_TARGETS_PYTHON` to that environment's Python. From this
-repository's root, publish the pinned Engine outputs and pass the exact
-version reported by its Wrapper. Use named checkouts in both repositories.
-For an admitted detached revision, pass Takt's `-PreferenceBranch` on the
-corresponding Wrapper invocation.
+repository's root, stage the Engine version pinned by `schelm-engine` in
+[the version catalog](gradle/libs.versions.toml). Use the Engine checkout
+whose Wrapper reports that version with `:printVersion`. For an admitted
+detached revision, pass Takt's `-PreferenceBranch` on the corresponding
+Wrapper invocation.
 
 ```sh
-engine=/absolute/schelm
+engine=/absolute/schelm-at-pinned-version
 repo="$(mktemp -d)"
-export ORG_GRADLE_PROJECT_schelmEngineVersion="$("$engine/gradlew" -p "$engine" -q :printVersion)"
 "$engine/gradlew" -p "$engine" "-Dmaven.repo.local=$repo" publishToMavenLocal
 ./gradlew "-Dmaven.repo.local=$repo" clean build
 ```
@@ -332,14 +332,43 @@ consumer and original-schema positive and negative controls. The engine's
 [full qualification](https://github.com/schelm-io/schelm/blob/main/docs/agents/validation.md)
 also checks Packages built from these artifacts.
 
+The ordinary Manifests publication uses the catalog's exact Engine version.
+Each library records its Engine support dependency in its POM and Gradle
+module metadata. A cold remote consumer requires the pinned Engine artifacts
+to be published separately. Until then, stage them from source as above.
+
+### Qualify a different Engine
+
+Build the candidate Engine with its own Wrapper and stage its finished
+artifacts in a separate repository. Use the same checkout and branch context
+to query its version and publish it.
+
+```sh
+candidate=/absolute/candidate-schelm
+qualification_repo="$(mktemp -d)"
+candidate_version="$("$candidate/gradlew" -p "$candidate" -q :printVersion)"
+"$candidate/gradlew" -p "$candidate" "-Dmaven.repo.local=$qualification_repo" publishToMavenLocal
+./gradlew "-Dmaven.repo.local=$qualification_repo" \
+  "-PschelmQualificationEngineVersion=$candidate_version" check publishToMavenLocal
+```
+
+Qualification stages keep the actual Engine dependency in both metadata
+formats and share the Manifests Git-derived version for that checkout.
+Archive the stages and their Engine selections separately. A differing
+selection permits native `publishToMavenLocal` only with an explicit
+isolated absolute `maven.repo.local` path. Native `publish` to a configured
+Maven repository requires the committed selection.
+
+The [publication check](qualification/check-engine-publication.py) accepts
+the two pre-staged Engine repositories and the candidate version. It
+compares all three libraries' compile selections and metadata and checks the
+native publication tasks against a loopback Maven receiver.
+
 ### Dependency policy and lock updates
 
-The version catalog declares Groovy, KlumAST and Spock. Java 21 is the
-toolchain. The root Takt `:printVersion` task reports the Manifests
-publication version from this repository's Git history. The
-`schelmEngineVersion` Gradle property selects the exact Engine publication.
-Manifests records that Engine support dependency in its POM and Gradle
-module metadata. Keep it with the artifact receipt for the selected pair.
+The version catalog also declares Groovy, KlumAST and Spock. Java 21 is the
+toolchain. The root Takt `:printVersion` task reports the common Manifests
+publication version from this repository's Git history.
 Native Gradle locks preserve third-party versions, including those used by
 the separate Java consumer of the finished target JARs.
 

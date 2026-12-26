@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import org.gradle.api.publish.maven.tasks.PublishToMavenLocal
+import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
+
 plugins {
     id 'base'
     id 'com.blackbuild.takt.version' version '0.1.1'
@@ -7,15 +10,18 @@ plugins {
     id 'com.diffplug.spotless' version '8.12.0'
     alias(libs.plugins.klum.groovy) apply false
 }
-def selectedEngineVersion = providers.gradleProperty('schelmEngineVersion').orElse(providers.provider {
-    throw new GradleException('Set schelmEngineVersion to the exact version of the finished Engine publication.')
-}).map { selection ->
+def committedEngineVersion = libs.versions.schelm.engine.get()
+def selectedEngineVersion = providers.gradleProperty('schelmQualificationEngineVersion')
+        .orElse(committedEngineVersion).map { selection ->
     if (!(selection ==~ /[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?/) ||
             selection.endsWith('-SNAPSHOT')) {
-        throw new GradleException('schelmEngineVersion must identify one finished Engine version.')
+        throw new GradleException('The Manifests Engine selection must identify one finished version.')
     }
     selection
 }
+def qualificationEngineDiffers = selectedEngineVersion.map { it != committedEngineVersion }
+def mavenLocalPath = providers.systemProperty('maven.repo.local')
+def defaultMavenLocal = new File(providers.systemProperty('user.home').get(), '.m2/repository')
 subprojects {
     ext.engineVersion = selectedEngineVersion
     apply plugin: 'java-library'
@@ -26,6 +32,25 @@ subprojects {
             publications {
                 mavenJava(MavenPublication) {
                     from components.java
+                }
+            }
+        }
+        tasks.withType(PublishToMavenRepository).configureEach {
+            doFirst {
+                if (qualificationEngineDiffers.get()) {
+                    throw new GradleException('Maven repository publication requires the committed Manifests Engine pin.')
+                }
+            }
+        }
+        tasks.withType(PublishToMavenLocal).configureEach {
+            doFirst {
+                if (qualificationEngineDiffers.get()) {
+                    def localRepository = mavenLocalPath.map { new File(it) }.orNull
+                    if (!localRepository?.isAbsolute() ||
+                            localRepository.canonicalFile == defaultMavenLocal.canonicalFile) {
+                        throw new GradleException('Stage a differing Manifests Engine in an isolated Maven repository ' +
+                                'with -Dmaven.repo.local=/absolute/stage.')
+                    }
                 }
             }
         }
