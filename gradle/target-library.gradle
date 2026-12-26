@@ -2,8 +2,12 @@
 apply plugin: 'com.blackbuild.convention.groovy'
 apply plugin: 'groovy'
 groovyDependencies { groovyVersion = libs.versions.groovy.get() }
+
+// Groovy compilation produces the maintained models and their KlumAST builders.
+def modelClasses = tasks.named('compileGroovy')
+rootProject.tasks.named('prepareIde').configure { dependsOn modelClasses }
 dependencies {
-    api libs.engine.target.support
+    api engineVersion.map { "io.schelm:schelm-target-support:${it}".toString() }
     compileOnly libs.klum.compiler
     spock libs.spock.core
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -14,7 +18,7 @@ sourceSets {
     metadata.java.srcDir rootProject.file('tooling/library-metadata/src/main/java')
 }
 dependencies {
-    metadataImplementation libs.engine.target.support
+    metadataImplementation engineVersion.map { "io.schelm:schelm-target-support:${it}".toString() }
     metadataImplementation platform(libs.jackson.bom)
     metadataImplementation libs.jackson.yaml
 }

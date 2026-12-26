@@ -7,11 +7,11 @@ def targetJars = ['base', 'kubernetes', 'strimzi'].collectEntries { module ->
     [(module): rootProject.project(":schelm-manifests-${module}").tasks.named('jar')]
 }
 dependencies {
-    implementation libs.engine.target.yaml
-    implementation libs.engine.runtime
+    implementation engineVersion.map { "io.schelm:schelm-target-yaml:${it}".toString() }
+    implementation engineVersion.map { "io.schelm:schelm-runtime:${it}".toString() }
     // A real JAR boundary: javac never consumes Groovy joint-compilation stubs.
     implementation files(targetJars.values())
-    implementation libs.engine.target.support
+    implementation engineVersion.map { "io.schelm:schelm-target-support:${it}".toString() }
     compileOnly libs.klum.compiler
     spock libs.spock.core
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

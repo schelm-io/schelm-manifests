@@ -5,7 +5,7 @@ apply plugin: 'groovy'
 groovyDependencies { groovyVersion = libs.versions.groovy.get() }
 sourceSets.main.java.srcDir rootProject.file('tooling/library-metadata/src/main/java')
 dependencies {
-    implementation libs.engine.target.support
+    implementation engineVersion.map { "io.schelm:schelm-target-support:${it}".toString() }
     implementation platform(libs.jackson.bom)
     implementation libs.jackson.yaml
     spock libs.spock.core

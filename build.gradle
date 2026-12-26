@@ -1,11 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 plugins {
     id 'base'
+    id 'com.blackbuild.takt.version' version '0.1.1'
+    id 'com.blackbuild.takt.ide' version '0.1.1'
     id 'org.sonarqube' version '7.6.0.18749'
     id 'com.diffplug.spotless' version '8.12.0'
     alias(libs.plugins.klum.groovy) apply false
 }
+def selectedEngineVersion = providers.gradleProperty('schelmEngineVersion').orElse(providers.provider {
+    throw new GradleException('Set schelmEngineVersion to the exact version of the finished Engine publication.')
+}).map { selection ->
+    if (!(selection ==~ /[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?/) ||
+            selection.endsWith('-SNAPSHOT')) {
+        throw new GradleException('schelmEngineVersion must identify one finished Engine version.')
+    }
+    selection
+}
 subprojects {
+    ext.engineVersion = selectedEngineVersion
     apply plugin: 'java-library'
     if (project.name in ['schelm-manifests-base', 'schelm-manifests-kubernetes', 'schelm-manifests-strimzi']) {
         apply plugin: 'maven-publish'
@@ -19,7 +31,6 @@ subprojects {
         }
     }
     group = 'io.schelm'
-    version = '0.1.0-SNAPSHOT'
     repositories {
         mavenLocal { content { includeGroup 'io.schelm' } }
         mavenCentral()
