@@ -356,13 +356,18 @@ Qualification stages keep the actual Engine dependency in both metadata
 formats and share the Manifests Git-derived version for that checkout.
 Archive the stages and their Engine selections separately. A differing
 selection permits native `publishToMavenLocal` only with an explicit
-isolated absolute `maven.repo.local` path. Native `publish` to a configured
+isolated absolute path supplied as `-Dmaven.repo.local=...` on the command line. Native `publish` to a configured
 Maven repository requires the committed selection.
 
-The [publication check](qualification/check-engine-publication.py) accepts
-the two pre-staged Engine repositories and the candidate version. It
-compares all three libraries' compile selections and metadata and checks the
-native publication tasks against a loopback Maven receiver.
+With Python 3.11 or newer, run the [publication check](qualification/check-engine-publication.py)
+against the two pre-staged repositories. It checks all three libraries'
+compile selections, both metadata formats and the native Maven publication
+tasks against a loopback receiver.
+
+```sh
+python3 qualification/check-engine-publication.py \
+  "$repo" "$qualification_repo" "$candidate_version" /absolute/new-publication-results
+```
 
 ### Dependency policy and lock updates
 

@@ -73,18 +73,19 @@ def main():
     evidence = args.new_evidence_directory.resolve()
     pin = tomllib.loads((ROOT / 'gradle/libs.versions.toml').read_text())['versions']['schelm-engine']
     candidate = args.qualification_engine_version
-    assert ordinary != qualification and pin != candidate
+    if ordinary == qualification or pin == candidate:
+        parser.error('Supply separate stages and an Engine version different from the pin.')
     for repository, engine in ((ordinary, pin), (qualification, candidate)):
-        assert (repository / 'io/schelm' / SUPPORT / engine / f'{SUPPORT}-{engine}.jar').is_file(), repository
+        if not (repository / 'io/schelm' / SUPPORT / engine / f'{SUPPORT}-{engine}.jar').is_file():
+            parser.error(f'Stage Engine {engine} in {repository} first.')
     evidence.mkdir()
     wrapper = [str(ROOT / 'gradlew'), '--console=plain', '--max-workers=2']
     if args.reference_branch:
         wrapper.append(f'-PreferenceBranch={args.reference_branch}')
-    if args.offline:
-        wrapper.append('--offline')
 
-    def run(label, *options, succeeds=True):
-        result = subprocess.run(wrapper + list(options), cwd=ROOT, text=True,
+    def run(label, *options, succeeds=True, uses_http=False):
+        offline = ['--offline'] if args.offline and not uses_http else []
+        result = subprocess.run(wrapper + offline + list(options), cwd=ROOT, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         (evidence / f'{label}.log').write_text(result.stdout)
         assert (result.returncode == 0) == succeeds, label
@@ -104,6 +105,13 @@ def main():
             insight = run(f'{label}-{artifact}-compile', *options, f':{artifact}:dependencyInsight',
                           '--configuration', 'compileClasspath', '--dependency', SUPPORT)
             assert f'io.schelm:{SUPPORT}:{engine}\n' in insight and 'FAILED' not in insight, artifact
+
+    ambient = evidence / 'ambient-maven-local.gradle'
+    ambient.write_text("System.setProperty('maven.repo.local', System.getProperty('qualification.ambientRepository'))\n")
+    output = run('implicit-local-rejected', '-I', str(ambient),
+                 f'-Dqualification.ambientRepository={qualification}', f'-P{OVERRIDE}={candidate}',
+                 '--continue', 'publishToMavenLocal', succeeds=False)
+    assert output.count('Stage a differing Manifests Engine in an isolated Maven repository') == len(ARTIFACTS)
 
     init = evidence / 'loopback-maven.gradle'
     init.write_text('''gradle.beforeProject { project ->
@@ -127,7 +135,7 @@ def main():
                     ('differing', candidate_options)):
                 receiver.requests, receiver.uploads = [], {}
                 output = run(f'{label}-http', *options, *selection, '--continue', *tasks,
-                             succeeds=label != 'differing')
+                             succeeds=label != 'differing', uses_http=True)
                 (evidence / f'{label}-requests.json').write_text(json.dumps(receiver.requests, indent=2))
                 if label == 'differing':
                     assert not receiver.requests, receiver.requests

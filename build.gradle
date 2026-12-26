@@ -20,6 +20,7 @@ def selectedEngineVersion = providers.gradleProperty('schelmQualificationEngineV
     selection
 }
 def qualificationEngineDiffers = selectedEngineVersion.map { it != committedEngineVersion }
+def requestedMavenLocal = gradle.startParameter.systemPropertiesArgs['maven.repo.local']
 def mavenLocalPath = providers.systemProperty('maven.repo.local')
 def defaultMavenLocal = new File(providers.systemProperty('user.home').get(), '.m2/repository')
 subprojects {
@@ -46,7 +47,7 @@ subprojects {
             doFirst {
                 if (qualificationEngineDiffers.get()) {
                     def localRepository = mavenLocalPath.map { new File(it) }.orNull
-                    if (!localRepository?.isAbsolute() ||
+                    if (requestedMavenLocal != mavenLocalPath.orNull || !localRepository?.isAbsolute() ||
                             localRepository.canonicalFile == defaultMavenLocal.canonicalFile) {
                         throw new GradleException('Stage a differing Manifests Engine in an isolated Maven repository ' +
                                 'with -Dmaven.repo.local=/absolute/stage.')
