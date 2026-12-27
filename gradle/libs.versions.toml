@@ -1,4 +1,5 @@
 [versions]
+schelm-engine = "0.1.0-dev.54+7080709675cea934e22cd7598c7d3e85b12c8e02"
 groovy = "5.1.3"
 klumast = "4.3.0-m.5"
 spock = "2.4-groovy-5.0"

@@ -3,7 +3,7 @@ gradle.lifecycle.beforeProject {
     dependencyLocking {
         lockAllConfigurations()
         lockMode = LockMode.STRICT
-        // The build selects these exact modules from the paired Engine publication.
+        // The build selects these exact modules from its pinned or explicitly qualified Engine.
         ignoredDependencies.addAll('io.schelm:schelm-api', 'io.schelm:schelm-projection-runtime',
             'io.schelm:schelm-runtime', 'io.schelm:schelm-target-support', 'io.schelm:schelm-target-yaml')
     }
