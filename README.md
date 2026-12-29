@@ -393,6 +393,28 @@ buildscript lockfile captures the plugin marker and implementation classpath
 alongside the explicit plugin version. Review every changed lock and run the
 normal checks against the pinned engine publications.
 
+### Hosted Renovate
+
+The [Renovate configuration](renovate.json) groups routine Gradle updates and
+SHA-pinned GitHub Actions updates in a Monday 06:00–11:00 Europe/Berlin window.
+It caps open bot PRs at two and disables automerge. Approve Gradle Wrapper,
+major, Jackson BOM, KlumAST, Groovy and Spock proposals through the Dependency
+Dashboard. Check that KlumAST's compiler and convention plugin are both
+available at the same version and compatible with the selected Engine. The
+Groovy rule also tracks the catalog value used by the convention DSL.
+
+The Gradle manager proposes declaration updates. Use the
+[lock update procedure](#dependency-policy-and-lock-updates) to add project and
+buildscript lock changes before accepting an update. Include the optional
+bootstrap graph when its dependencies change. Scheduled lock maintenance is
+disabled. The ordinary Engine pin remains a maintainer decision and ScHelm
+development coordinates are excluded from autonomous updates.
+
+The Gradle Wrapper manager handles Wrapper files separately. Verify the
+distribution URL and checksum, scripts and Wrapper JAR on each candidate.
+Regenerate incomplete Wrapper or lock changes with the staged Engine inputs
+before running the normal checks.
+
 ## Optional bootstrap tool
 
 ```sh
