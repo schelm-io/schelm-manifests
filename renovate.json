@@ -1,0 +1,112 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": [
+    "gradle",
+    "gradle-wrapper",
+    "github-actions",
+    "custom.regex"
+  ],
+  "timezone": "Europe/Berlin",
+  "schedule": ["* 6-10 * * 1"],
+  "updateNotScheduled": false,
+  "prConcurrentLimit": 2,
+  "prHourlyLimit": 1,
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "automerge": false,
+  "ignoreUnstable": true,
+  "vulnerabilityAlerts": {
+    "enabled": false
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["gradle"],
+      "matchCurrentValue": "/^[\\[(]/",
+      "rangeStrategy": "in-range-only"
+    },
+    {
+      "matchManagers": ["gradle"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Routine Gradle updates",
+      "groupSlug": "gradle-routine"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "pinDigests": true
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchManagers": ["gradle-wrapper"],
+      "groupName": "Gradle Wrappers",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchPackageNames": [
+        "/^com[.]blackbuild[.]klum[.]ast:/",
+        "/^com[.]blackbuild[.]klum-ast-(model|schema):/",
+        "/^com[.]blackbuild[.]convention[.]groovy:/"
+      ],
+      "groupName": "KlumAST and convention",
+      "groupSlug": "klumast",
+      "ignoreUnstable": false,
+      "separateMajorMinor": false,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchPackageNames": ["/^org[.]apache[.]groovy:/"],
+      "groupName": "Groovy compiler and libraries",
+      "groupSlug": "groovy",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchPackageNames": ["/^org[.]spockframework:/"],
+      "versionCompatibility": "^(?<version>.+)-(?<compatibility>groovy-[0-9.]+)$",
+      "groupName": "Spock",
+      "groupSlug": "spock",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchPackageNames": ["com.fasterxml.jackson:jackson-bom"],
+      "groupName": null,
+      "groupSlug": null,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchDatasources": ["java-version", "github-runners"],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": ["/^io[.]schelm([.:])/"],
+      "enabled": false
+    }
+  ],
+  "gradle": {
+    "skipArtifactsUpdate": true,
+    "lockFileMaintenance": {
+      "enabled": false
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^gradle\\/libs\\.versions\\.toml$/"],
+      "matchStrings": ["(?:^|\\n)groovy[ \\t]*=[ \\t]*\"(?<currentValue>[^\"\\r\\n]+)\""],
+      "depNameTemplate": "org.apache.groovy:groovy",
+      "datasourceTemplate": "maven"
+    }
+  ]
+}
