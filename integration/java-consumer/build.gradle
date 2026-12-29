@@ -13,6 +13,8 @@ dependencies {
     implementation files(targetJars.values())
     implementation engineVersion.map { "io.schelm:schelm-target-support:${it}".toString() }
     compileOnly libs.klum.compiler
+    // Keep the paired Engine documentation parser on the integration runtime at either Engine pin.
+    runtimeOnly 'com.blackbuild.annodocimal:anno-docimal-ast:1.0.2'
     spock libs.spock.core
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation platform(libs.jackson.bom)
