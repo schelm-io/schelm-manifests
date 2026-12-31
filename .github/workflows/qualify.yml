@@ -60,6 +60,9 @@ jobs:
           python3 -m venv "$tools/validator"
           "$tools/validator/bin/pip" install -r "$GITHUB_WORKSPACE/engine/qualification/yaml-validation-requirements.txt"
           export SCHELM_TARGETS_PYTHON="$tools/validator/bin/python"
+          # The event belongs to Manifests; both repositories use their admitted Git refs.
+          export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.project.takt.version.ci=off"
+          printf 'GRADLE_OPTS=%s\n' "$GRADLE_OPTS" >> "$GITHUB_ENV"
           export GRADLE_OPTS="${GRADLE_OPTS:-} -Dmaven.repo.local=$tools/maven-local"
           cd "$GITHUB_WORKSPACE"
           context=engine/.github/scripts/takt-checkout-context.sh
