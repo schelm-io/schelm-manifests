@@ -217,7 +217,7 @@ values, overflow, Boolean, Map and List inputs reject. A numeric String remains
 a String, including `'8080'`; emitted YAML preserves that scalar distinction.
 
 The original public KlumAST 4.2.1 baseline rejected Integer/String overloads
-with the same structured external name as a collision. The current 4.3.0-rc.1
+with the same structured external name as a collision. The current 4.3.0-rc.2
 milestone offers explicitly marked alternatives, but their adoption for targets
 is separate work; this target API retains the exclusions below. No current
 in-repository production target consumer requires union `FromStruct` input:
